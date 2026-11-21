@@ -98,7 +98,7 @@ export function drawScene(scene, cam, rgb, trans, width, height, focal, backgrou
 // 同梱している実写のシーン。view は周回の中心、広がり、上方向で、省くと粒の散らばりから決める。
 export const SCENES = {
   plant: { label: '観葉植物（約11万粒）', url: new URL('../splats/plant.splat', import.meta.url).href, yaw: 35, pitch: 18, distance: 5, credit: ['Houseplant', 'https://marcelpadilla.com/Gaussian_Splat_Object_Dataset/', 'Marcel Padilla', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/', '元データから描画。'] },
-  bowl: { label: '料理（約16万粒、この連載で学習）', url: new URL('../splats/bowl.splat', import.meta.url).href, yaw: 23, pitch: 52, distance: 2.2, view: { center: [0.2, 2.37, 2.6], radius: 1.76, up: [-0.073, -0.775, -0.628] }, credit: ['chili-salmon-bowl', 'https://huggingface.co/datasets/promc/reconstruction-scenes', 'Charin Rungchaowarat', 'CC0 1.0', 'https://creativecommons.org/publicdomain/zero/1.0/', '写真51枚からBrushで学習。'] },
+  bowl: { label: '料理（約16万粒、この連載で学習）', url: new URL('../splats/bowl.splat', import.meta.url).href, yaw: 23, pitch: 52, distance: 2.2, view: { center: [0.2, 2.37, 2.6], radius: 1.76, up: [-0.073, -0.775, -0.628] }, credit: ['chili-salmon-bowl', 'https://huggingface.co/datasets/promc/reconstruction-scenes', 'Charin Rungchaowarat', 'CC0 1.0', 'https://creativecommons.org/publicdomain/zero/1.0/', '写真44枚からBrushで学習（残りの7枚は評価用）。'] },
 };
 
 // GPUでの描画。計算は上の drawScene と同じで、投影と重みの計算をシェーダに移し、並べ替えだけをCPUで行う。
