@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../../icon.svg" type="image/svg+xml">
+<title>粒を圧縮して比べる | Gaussian Splattingを学ぶ</title>
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="../../guide.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="site-title" href="../../">Gaussian Splattingを学ぶ</a>
+  <nav aria-label="関連ページ">
+    <a href="../../">実験一覧</a>
+    <a href="../../textbook/#quantize">Web教科書</a>
+    <a href="https://note.com/satoooh/m/mf48761ed6bb7">note 目次（第8章は準備中） ↗</a>
+  </nav>
+</header>
+<main id="main">
+<p class="eyebrow">第8章　／　圧縮とWeb配信</p>
+<h1>粒を圧縮して比べる</h1>
+<p class="lead">SHの次数、値の精度、粒の数。どれを減らすと皿の縁が崩れるか。</p>
+<div data-lab="quantize"><noscript>実験にはJavaScriptが必要です。</noscript></div>
+<p class="fine">データ量は実験用に詰めた値の合計。ファイルヘッダーや通信量は含まない。<a href="../../textbook/#quantize">SPZとSOGの実測値を読む</a></p>
+<p class="fine">写真　<a href="https://huggingface.co/datasets/promc/reconstruction-scenes">chili-salmon-bowl</a>（Charin Rungchaowarat、CC0）</p>
+<script type="module">
+import { mountLab } from '../../labs/loaders.mjs';
+const host = document.querySelector('[data-lab]');
+mountLab(host.dataset.lab, host);
+</script>
+</main>
+</body>
+</html>

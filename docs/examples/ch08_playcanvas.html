@@ -1,7 +1,9 @@
 <!doctype html>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
 <title>PlayCanvasで3DGSを表示する</title>
-<style>body{margin:0}pc-app{width:100vw;height:100vh}</style>
+<style>body{margin:0}canvas{display:block}pc-app{display:block;width:100vw;height:100vh}</style>
 <script type="importmap">
 {"imports":{"playcanvas":"https://cdn.jsdelivr.net/npm/playcanvas@2.24.1/build/playcanvas.mjs"}}
 </script>
@@ -15,3 +17,10 @@
     </pc-entity>
   </pc-scene>
 </pc-app>
+
+<script>
+const camera = document.querySelector("pc-camera");
+const fit = () => camera.setAttribute("horizontal-fov", String(innerWidth < innerHeight));
+fit();
+window.addEventListener("resize", fit);
+</script>

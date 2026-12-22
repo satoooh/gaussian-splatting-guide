@@ -10,5 +10,15 @@ for (const host of document.querySelectorAll('[data-lab]')) {
   host.setAttribute('role', 'group');
   host.setAttribute('aria-label', lab.title);
   host.parentElement.querySelector('.standalone').textContent = `「${lab.title}」を単独で開く ↗`;
-  mountLab(lab.id, host);
+  // 約5 MBの実写データは第8章に近づいたときにだけ取得する。
+  if (host.hasAttribute('data-lazy')) {
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      mountLab(lab.id, host);
+    }, { rootMargin: '800px' });
+    observer.observe(host);
+  } else {
+    mountLab(lab.id, host);
+  }
 }

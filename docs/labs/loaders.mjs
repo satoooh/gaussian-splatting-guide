@@ -7,6 +7,7 @@ export const loaders = {
   projection: () => import('./projection.mjs'),
   compositing: () => import('./compositing.mjs'),
   splat3d: () => import('./splat3d.mjs'),
+  quantize: () => import('./quantize.mjs'),
   interp: () => import('./interp.mjs'),
   spacetime: () => import('./spacetime.mjs'),
 };
