@@ -7,6 +7,7 @@ export const labs = [
   { id: 'projection', title: '画面へ投影する', prompt: '近づけたとき、近似と実際の輪郭はどこからずれるか。', chapter: '04-rendering' },
   { id: 'compositing', title: '二つのスプラットを重ねる', prompt: '前後を入れ替えても変わらない値はどれか。', chapter: '04-rendering' },
   { id: 'splat3d', title: '小さな3DGSを回す', prompt: '深度ソートを切ると、どの向きで破綻するか。', chapter: '04-rendering' },
+  { id: 'diagnosis', title: '3DGS診断クリニック', prompt: '皿の縁が二重に見えたら、どこを直すか。六つの症状を写真と比べてみよう。', chapter: '07-diagnosis' },
   { id: 'interp', title: '撮影フレームの間を描画する', prompt: '粒を混ぜるか、動かすか。フレームを増やすと、ずれはどう減るか。', chapter: '09-dynamic' },
   { id: 'spacetime', title: '4Dガウシアンを時刻で切る', prompt: '傾きが速度に、時間方向の幅が寿命になる。', chapter: '09-dynamic' },
 ];

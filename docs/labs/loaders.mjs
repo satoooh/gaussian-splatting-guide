@@ -1,5 +1,6 @@
 export const loaders = {
   real3d: () => import('./real3d.mjs'),
+  diagnosis: () => import('./diagnosis.mjs'),
   training: () => import('./training.mjs'),
   covariance: () => import('./covariance.mjs'),
   sh: () => import('./sh.mjs'),
@@ -13,5 +14,5 @@ export const loaders = {
 export async function mountLab(id, root) {
   const { mount } = await loaders[id]();
   root.classList.add('lab-widget');
-  mount(root);
+  await mount(root);
 }

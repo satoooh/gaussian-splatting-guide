@@ -8,6 +8,7 @@
 <title>一画素から始める3DGSの学習 | Gaussian Splattingを学ぶ</title>
 <link rel="stylesheet" href="../site.css">
 <link rel="stylesheet" href="../guide.css">
+<link rel="stylesheet" href="../lab/diagnosis/diagnosis.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
 <script type="module" src="./textbook.mjs"></script>
@@ -24,11 +25,15 @@
 <main>
 <article>
   <div class="intro">
-    <p class="eyebrow">Web教科書　／　第4章・第5章</p>
+    <p class="eyebrow">Web教科書　／　第4〜7章</p>
     <h1>一画素の色から、<br>粒の直し方を探る</h1>
     <p>黄色と青の粒が重なっている。手前の黄色を濃くすると、後ろの青も見えにくくなる。この小さな変化が、写真に近づく手がかりになる。</p>
   </div>
 
+  <nav class="chapter-links" aria-label="章を選ぶ">
+    <a href="#compositing">04　合成</a><a href="#training">05　学習</a>
+    <a href="#capture">06　実写の再現</a><a href="#diagnosis">07　診断</a>
+  </nav>
   <section id="compositing">
     <h2><span>04</span> 重なった二粒を入れ替える</h2>
     <p>十字の位置だけを見てみよう。手前の粒が光の一部を遮り、奥の粒が残りの一部を遮る。最後に残った分だけ、背景が見える。</p>
@@ -72,6 +77,101 @@
     <p>今度は題材を「細い縞と文字」にして、粒の上限を40個、400個の順に試そう。上限を変えると最初からやり直せる。密度制御をオンにして3,000反復すると、同じ教師画像に対するPSNRは約16.2 dBと約21.0 dBになる。</p>
     <p>PSNRが高いほど画素の二乗誤差は小さい。ここで比べたのは学習に使った一枚だ。実写の3DGSでは、学習に使わずに残しておいた視点からも見て、皿の縁が一本につながるか確かめよう。</p>
     <p class="further"><a href="https://note.com/satoooh/n/nffc9adf90f3a">note 第5章で実写の結果を読む ↗</a>　<a href="https://github.com/satoooh/gaussian-splatting-guide/tree/main/code/ch05_grad">一画素の勾配をPythonで確かめる ↗</a></p>
+  </section>
+  <section id="capture">
+    <h2><span>06</span> 写真から、回せる料理を作る</h2>
+    <p>皿の左側を撮り忘れたとする。反復回数を増やせば、左から見た縁もきれいになるだろうか。</p>
+    <p>まず<a href="../lab/real3d/?題材=bowl">料理のモデルを回してみよう</a>。斜め上からだとよく見えるが、視点を下げると、皿の下が崩れる。写真を撮った位置が、皿の上の二つの弧に偏っているためだ。</p>
+
+    <h3>姿勢の分かっている写真で試す</h3>
+    <p>初回は同じ料理の写真51枚を使う。写真を撮った位置と向き、焦点距離、物の表面にある点の集まりも一緒に手に入る。ここではカメラを推定する工程を省ける。</p>
+    <p><a href="https://github.com/satoooh/gaussian-splatting-guide/tree/main/code/ch06_download">サンプルコード</a>を取得し、リポジトリ直下で次を実行する。必要なのはPython 3だけだ。</p>
+    <pre><code>python3 code/ch06_download/download.py data/bowl</code></pre>
+    <p>合計139.2 MB。<code>images/</code> に写真が51枚、<code>sparse/0/</code> に <code>cameras.bin</code>、<code>images.bin</code>、<code>points3D.bin</code> があればよい。前の学習で書き出したPLYは別の場所に置く。Brushが初期値として読み込むことがある。</p>
+
+    <h3>44枚で学習し、7枚で確かめる</h3>
+    <p><a href="https://github.com/ArthurBrussee/brush/releases/tag/v0.3.0">Brush 0.3.0</a> の実行ファイルをリポジトリ直下に置く。以下はmacOSやLinuxのシェルで動かす例だ。まず長辺512画素、500反復に絞って試す。</p>
+    <pre><code>RUST_LOG=brush_cli=info ./brush_app data/bowl \
+  --max-resolution 512 \
+  --total-steps 500 \
+  --eval-split-every 8 \
+  --eval-every 500 \
+  --export-path preview \
+  --eval-save-to-disk</code></pre>
+    <p>名前順で先頭から8枚おきに取り分けた7枚を「保持視点」と呼ぶ。学習には残りの44枚を使う。端末に <code>44 training, 7 eval views</code> と出るところを確認する。</p>
+    <figure class="results">
+      <div><img src="../lab/diagnosis/reference.png" width="225" height="300" alt="木目の見える机の上に料理をのせた黒い皿がある">保持視点の写真</div>
+      <div><img src="../lab/diagnosis/brush-500.png" width="384" height="512" alt="皿の輪郭と机の木目がぼやけた同じ構図の描画">Brushで500反復した結果</div>
+      <figcaption>同じカメラから見た一枚。皿の形は分かる。机の木目はまだほとんど見えない。写真は<a href="https://huggingface.co/datasets/promc/reconstruction-scenes">Reconstruction Scenes</a> の chili-salmon-bowl（Charin Rungchaowarat、CC0）。</figcaption>
+    </figure>
+    <p>この実行では粒が15,891個になり、保持7枚の平均PSNRは20.45 dBだった。出力は <code>preview/export_500.ply</code> と <code>preview/eval_500/</code> にある。値は実行ごとに多少変わる。冒頭のプレビューは159,074粒、第5章のPyTorch版は387,478粒で、それぞれ条件が違う。</p>
+
+    <h3>自分の写真でカメラを求める</h3>
+    <p>模様のある静物を、カメラの高さを変えて二周撮る。隣の写真にも同じ模様が残るように移動する。その場で向きだけを変えると、<a href="https://note.com/satoooh/n/n1159dbc11ed9">第3章で見た視差</a>が得られない。奥行きを決めたい箇所が複数の位置から写っているかを確かめる。</p>
+    <p>新しい作業フォルダを作り、写真だけを <code>images/</code> に入れる。以下は同じカメラ、同じ焦点距離、同じ解像度で撮った少数の写真を<a href="https://colmap.github.io/cli.html">COLMAP</a> 4.2.1で処理する例だ。途中でレンズを替えたときはカメラを一つに固定しない。</p>
+    <details class="commands">
+      <summary>COLMAPで特徴点の抽出から歪み補正まで進める</summary>
+      <p>まず各写真から目印を取り出し、写真のペアごとに対応を探す。ここではCPUで総当たりの照合を行う。写真の枚数が増えると、調べるペアの数は枚数の二乗に比例して増える。</p>
+      <pre><code>mkdir sparse
+colmap feature_extractor \
+  --database_path database.db \
+  --image_path images \
+  --ImageReader.single_camera 1 \
+  --FeatureExtraction.use_gpu 0 \
+  --FeatureExtraction.max_image_size 1600 \
+  --SiftExtraction.max_num_features 2048
+
+colmap exhaustive_matcher \
+  --database_path database.db \
+  --FeatureMatching.use_gpu 0 \
+  --SiftMatching.cpu_brute_force_matcher 1 \
+  --FeatureMatching.num_threads 6</code></pre>
+      <p>対応からカメラ姿勢と疎な点群を求める。複数のモデルに分かれたら、目的の物がまとまって写っているモデルの番号を選ぶ。以下では0とした。</p>
+      <pre><code>colmap mapper \
+  --database_path database.db \
+  --image_path images \
+  --output_path sparse
+
+colmap model_analyzer --path sparse/0</code></pre>
+      <p>登録枚数とカメラの並びを確認する。料理の写真51枚を長辺1,000画素、特徴点の上限1,024で処理したときは、29枚と42枚の二つのモデルに分かれた。重複する写真があるため、枚数は足せない。上の設定で長辺を1,600画素、特徴点の上限を2,048にすると、今回は51枚が一つにまとまった。二つの設定を同時に変えたので、どちらが効いたかまでは分からない。</p>
+      <p>途中で列が切れたら、その前後で共通の模様が写るように撮り足す。小さな模様が消えていたら、画像サイズや特徴点数の上限を上げて新しい作業フォルダで試す。</p>
+      <pre><code>colmap image_undistorter \
+  --image_path images \
+  --input_path sparse/0 --output_path rectified \
+  --max_image_size 800</code></pre>
+      <p>補正後は画素の位置が変わる。<code>rectified/images</code> と <code>rectified/sparse</code> を対で使う。最初からPINHOLEと指定するだけでは写真の歪みは消えない。</p>
+    </details>
+    <p>最後に、補正した写真で学習する。作業フォルダに <code>brush_app</code> を置き、先ほどのコマンドで入力を <code>rectified</code> に、出力を <code>my-preview</code> に替える。自分で撮った枚数に応じて、保持視点がいくつ残ったかも確認しよう。</p>
+  </section>
+
+  <section id="diagnosis">
+    <h2><span>07</span> 3DGS診断クリニック</h2>
+    <p>皿の縁が二重に見える。平均PSNRはほとんど変わらない。どちらを信じたらよいだろうか。</p>
+    <p>平均には、皿の縁のほかに、広い机や料理の中央も入っている。気になる箇所を決めたら、まず写真と同じ位置から描画し、そこだけを見比べる。下の「教師画像」は学習から外した一枚だ。</p>
+    <div class="experiment">
+      <details>
+        <summary>輪郭が二重のとき、最初に何を調べる？</summary>
+        <p>カメラの位置と向きだ。<a href="https://note.com/satoooh/n/nffc9adf90f3a">第5章の比較</a>では、4枚のカメラを被写体までの距離の5%だけ横にずらした。皿の縁は二重になったが、保持視点7枚の平均PSNRの差は0.17 dBだった。</p>
+      </details>
+      <div data-lab="diagnosis"><noscript>実験にはJavaScriptが必要です。下の表でも症状を比較できます。</noscript></div>
+      <a class="standalone" href="../lab/diagnosis/">診断を単独で開く ↗</a>
+    </div>
+    <h3>六つの症状を見分ける</h3>
+    <table class="differential">
+      <thead><tr><th>見え方</th><th>切り分ける手掛かり</th><th>最初に試すこと</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">輪郭が二重</th><td>同じ向きからでも縁が二本ある</td><td>姿勢を直して再学習する</td></tr>
+        <tr><th scope="row">過学習</th><td>保持視点だけが悪化する</td><td>途中で保存したモデルに戻す</td></tr>
+        <tr><th scope="row">範囲外で崩れる</th><td>写っていない側で形が伸びる</td><td>その面を撮り足す</td></tr>
+        <tr><th scope="row">空中に粒が浮く</th><td>手前の塊だけが大きく動く</td><td>別の角度から粒の位置を確認する</td></tr>
+        <tr><th scope="row">細部がにじむ</th><td>写真にある細い線が消える</td><td>入力の解像度と粒の分割を順に調べる</td></tr>
+        <tr><th scope="row">色がちらつく</th><td>輪郭を保ったまま色が変わる</td><td>SHの次数を0にして比べる</td></tr>
+      </tbody>
+    </table>
+    <h3>どの時点のモデルを残すか</h3>
+    <p>第5章のPyTorch版では、5,000反復から30,000反復までに学習視点のPSNRは29.8 dBから36.8 dBに上がった。ところが、保持視点では24.41 dBから23.73 dBに下がった。途中に小さな上下がある。毎回少しずつ悪くなるわけではない。</p>
+    <p>この料理を別の向きから見せるなら、まず5,000反復のモデルを候補にする。次に、保持した写真と同じ角度から皿の縁を確かめ、最後に視点をゆっくり動かす。静止画の平均値には、動かしたときだけ現れるちらつきは写らない。</p>
+    <p class="further"><a href="https://github.com/satoooh/gaussian-splatting-guide/blob/main/code/ch05_real/train_real.out.txt">保持視点の全61回の評価を読む ↗</a>　<a href="../lab/sh/">SHの次数を変える →</a></p>
   </section>
 </article>
 <a class="next" href="../rosetta/">一粒を表す59個の数を調べる <span>→</span></a>

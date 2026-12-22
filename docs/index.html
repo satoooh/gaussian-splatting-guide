@@ -19,11 +19,11 @@
 </header>
 <main id="main">
 <div class="intro">
-<p class="eyebrow">Gaussian Splatting　／　全9実験</p>
+<p class="eyebrow">Gaussian Splatting　／　全10実験</p>
 <h1>動かせる実験</h1>
 <p class="lead">note連載「Gaussian Splattingを学ぶ」の図を、自分で値を変えて確かめるためのページ。</p>
 </div>
-<a class="next" href="./textbook/">Web教科書　一画素から始める学習 <span>→</span></a>
+<a class="next" href="./textbook/">Web教科書　一画素から実写の診断まで <span>→</span></a>
 <a class="next" href="./rosetta/">一粒を表す59個の数と座標系 <span>→</span></a>
 <h2>第1章　3D Gaussian Splattingとは何か</h2>
 <ul class="lab-list"><li><a href="./lab/real3d/">実写のスプラットを回す</a><br>観葉植物は113,648粒、料理は159,074粒。視点を動かして、葉や皿の縁を見てみよう。</li></ul>
@@ -33,6 +33,10 @@
 <ul class="lab-list"><li><a href="./lab/projection/">画面へ投影する</a><br>近づけたとき、近似と実際の輪郭はどこからずれるか。</li><li><a href="./lab/compositing/">二つのスプラットを重ねる</a><br>前後を入れ替えても変わらない値はどれか。</li><li><a href="./lab/splat3d/">小さな3DGSを回す</a><br>深度ソートを切ると、どの向きで破綻するか。</li></ul>
 <h2>第5章　3DGSの学習の仕組み</h2>
 <ul class="lab-list"><li><a href="./lab/training/">学習を見る</a><br>粒が増えるたびに、どこの細部が現れるかを追う。</li></ul>
+<h2>第6章　料理の写真から3DGSを作る</h2>
+<ul class="lab-list"><li><a href="./textbook/#capture">写真51枚で試す</a><br>カメラ姿勢の付いたデータで一度学習し、自分の写真に進む。</li></ul>
+<h2>第7章　崩れた原因を探る</h2>
+<ul class="lab-list"><li><a href="./lab/diagnosis/">3DGS診断クリニック</a><br>皿の縁が二重に見えたら、どこを直すか。六つの症状を写真と比べてみよう。</li></ul>
 <h2>第9章　4D Gaussian Splatting（4DGS）の基礎</h2>
 <ul class="lab-list"><li><a href="./lab/interp/">撮影フレームの間を描画する</a><br>粒を混ぜるか、動かすか。フレームを増やすと、ずれはどう減るか。</li><li><a href="./lab/spacetime/">4Dガウシアンを時刻で切る</a><br>傾きが速度に、時間方向の幅が寿命になる。</li></ul>
 <p class="fine">本文のサンプルコードは<a href="https://github.com/satoooh/gaussian-splatting-guide/tree/main/code">GitHubのリポジトリ</a>にある。</p>
