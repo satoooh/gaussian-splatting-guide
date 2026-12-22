@@ -43,14 +43,14 @@ article section { border-top: 1px solid var(--line); margin-top: 44px; }
 article section h2 { margin-top: 36px; }
 article section p { max-width: 38em; }
 .experiment { margin: 32px 0; padding: 0 0 12px; border-block: 1px solid var(--line); }
-.experiment details { margin-bottom: 16px; }
-.experiment summary { padding-block: 16px; font-size: 17px; list-style: none; }
-.experiment summary::-webkit-details-marker { display: none; }
-.experiment summary::before { content: '予想'; color: var(--gold); margin-right: 1em; font-size: 14px; }
-.experiment summary::after { content: '答え ＋'; float: right; color: var(--link); font-size: 14px; }
-.experiment details[open] summary::after { content: '閉じる −'; }
-.experiment summary { display: flow-root; }
-.experiment details p { margin-top: 0; }
+.experiment > details { margin-bottom: 16px; }
+.experiment > details > summary { padding-block: 16px; font-size: 17px; list-style: none; }
+.experiment > details > summary::-webkit-details-marker { display: none; }
+.experiment > details > summary::before { content: '予想'; color: var(--gold); margin-right: 1em; font-size: 14px; }
+.experiment > details > summary::after { content: '答え ＋'; float: right; color: var(--link); font-size: 14px; }
+.experiment > details[open] > summary::after { content: '閉じる −'; }
+.experiment > details > summary { display: flow-root; }
+.experiment > details p { margin-top: 0; }
 .formula { font-size: clamp(15px, 2.5vw, 20px); padding-block: 8px; text-align: center; }
 .katex-display { margin: .6em 0; }
 .swatches, .swatches span { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
@@ -95,7 +95,7 @@ input[type='range'], input[type='checkbox'] { accent-color: var(--link); }
   .lab-actions { gap: 6px 12px; }
   .lab-toggle { font-size: 14px !important; }
   .lab-readout { padding-inline: 10px 0; }
-  .experiment summary::after { display: block; float: none; }
+  .experiment > details > summary::after { display: block; float: none; }
   .swatches { display: grid; }
   .formula .katex { font-size: 1.04em; }
   .lab-pair { gap: 10px; }
@@ -107,4 +107,27 @@ input[type='range'], input[type='checkbox'] { accent-color: var(--link); }
   h1 { font-size: 28px; }
   .intro::after { width: 21%; }
   .site-header nav { gap: 0 9px; font-size: 12px; }
+}
+
+.chapter-links { display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 15px; }
+.chapter-links a { padding-block: 8px; }
+article .commands { margin: 24px 0; padding: 6px 0; border-block: 1px solid var(--line); }
+article pre { word-break: break-all; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; }
+article pre code { font-size: 14px; }
+.results { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin: 30px 0; }
+.results img { display: block; width: 100%; height: auto; border-radius: 6px; margin-bottom: 6px; }
+.results div { text-align: center; font-size: 15px; }
+.results figcaption { grid-column: 1 / -1; color: var(--muted); font-size: 14px; line-height: 1.75; }
+.differential th { min-width: 10em; }
+.differential td, .differential th { line-height: 1.6; padding: 12px; }
+@media (max-width: 640px) {
+  .chapter-links { display: grid; grid-template-columns: 1fr 1fr; }
+  article pre { padding: 12px; }
+  article pre code { font-size: 13px; letter-spacing: 0; }
+  .results div { font-size: 13px; }
+  .differential, .differential tbody, .differential tr, .differential td, .differential th { display: block; border: none; }
+  .differential thead { display: none; }
+  .differential tr { border-top: 1px solid var(--line); padding-block: 12px; }
+  .differential td, .differential th { padding: 3px 6px; }
+  .differential td:last-child::before { content: 'まず　'; color: var(--gold); }
 }
