@@ -10,6 +10,8 @@ export const loaders = {
   quantize: () => import('./quantize.mjs'),
   interp: () => import('./interp.mjs'),
   spacetime: () => import('./spacetime.mjs'),
+  sampling: () => import('./sampling.mjs'),
+  holdout: () => import('./holdout.mjs'),
 };
 
 export async function mountLab(id, root) {

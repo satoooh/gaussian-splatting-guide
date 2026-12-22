@@ -24,17 +24,54 @@
 </header>
 <main>
 <article>
-  <div class="intro">
-    <p class="eyebrow">Web教科書　／　第4〜9章</p>
-    <h1>一画素の色から、<br>粒の直し方を探る</h1>
-    <p>黄色と青の粒が重なっている。手前の黄色を濃くすると、後ろの青も見えにくくなる。この小さな変化が、写真に近づく手がかりになる。</p>
+  <div class="intro" id="start">
+    <p class="eyebrow">Web教科書　／　全13章</p>
+    <h1>写真から、<br>動く場面まで</h1>
+    <p>同じ皿を、撮っていない向きから見てみたい。写真を撮るところから、粒を重ねる計算、動く場面の研究、作ったモデルを人に届けるところまでをたどる。</p>
   </div>
-
-  <nav class="chapter-links" aria-label="章を選ぶ">
-    <a href="#compositing">04　合成</a><a href="#training">05　学習</a>
-    <a href="#capture">06　実写の再現</a><a href="#diagnosis">07　診断</a>
-    <a href="#quantize">08　圧縮</a><a href="#spacetime">09　4DGS</a>
+  <h2 id="contents">どこから読むか</h2>
+  <div class="routes">
+    <a href="#photos">まず一つ作る <span>03 → 06 → 07 → 08</span></a>
+    <a href="#overview">仕組みを追う <span>01 → 02 → 03 → 04 → 05</span></a>
+    <a href="#spacetime">動きと研究を追う <span>09 → 10 → 11 → 12</span></a>
+    <a href="#applications">仕事で使う <span>13 → 06 → 07 → 08</span></a>
+  </div>
+  <nav class="chapter-links" aria-label="全13章の目次">
+    <a href="#overview">01　粒で描く</a>
+    <a href="#gaussian">02　一粒の形と色</a>
+    <a href="#photos">03　写真の撮り方</a>
+    <a href="#compositing">04　合成</a>
+    <a href="#training">05　学習</a>
+    <a href="#capture">06　実写の再現</a>
+    <a href="#diagnosis">07　診断</a>
+    <a href="#quantize">08　圧縮</a>
+    <a href="#spacetime">09　4DGS</a>
+    <a href="#research">10　3DGSの改良研究</a>
+    <a href="#dynamic-research">11　4DGSの九つの論点</a>
+    <a href="#feedforward">12　予測と生成</a>
+    <a href="#applications">13　活用事例</a>
   </nav>
+  <section id="overview">
+    <h2><span>01</span> 写真の間から鉢植えを見る</h2>
+    <p><a href="../lab/real3d/">鉢植えを回してみよう</a>。葉の手前にあった隙間から、奥の葉が見える。撮っていない位置の見え方を作ることを新規視点合成と呼ぶ。</p>
+    <p>形を三角形の面で作るメッシュ、空間の点に色と密度を問い合わせるNeRFに対し、3DGSでは半透明の粒を置いて画面に重ねる。<a href="../lab/splat3d/">636粒の惑星</a>を点から楕円へ切り替えると、隙間が埋まるところを見られる。写っていない裏側や正確な寸法まで分かるとは限らない。</p>
+    <p class="further"><a href="https://note.com/satoooh/n/ne51332bb664c">note 第1章を読む ↗</a></p>
+    <nav class="turn" aria-label="第1章の前後"><span></span><a href="#contents">目次</a><span><a href="#gaussian">02　一粒の形と色 →</a></span></nav>
+  </section>
+  <section id="gaussian">
+    <h2><span>02</span> 一粒の形と色を決める</h2>
+    <p>粒は中心が濃く、外側へ行くほど薄い。位置、スケール、回転、不透明度、色で表す。<a href="../lab/covariance/">楕円を回す</a>と、横と縦に見える幅は変わっても、長い軸と短い軸の長さは変わらない。向きも含めて広がりを表すのが共分散だ。</p>
+    <p>見る方向で色が変わる部分は<a href="../lab/sh/">球面調和関数（SH）</a>に持たせる。3次まで使うと、<a href="../rosetta/">一粒の59個の数</a>のうち48個が色を決める。</p>
+    <p class="further"><a href="https://note.com/satoooh/n/n5d928cc93e18">note 第2章を読む ↗</a></p>
+    <nav class="turn" aria-label="第2章の前後"><span><a href="#overview">← 01　粒で描く</a></span><a href="#contents">目次</a><span><a href="#photos">03　写真の撮り方 →</a></span></nav>
+  </section>
+  <section id="photos">
+    <h2><span>03</span> 視差が生まれるように撮る</h2>
+    <p>片目を閉じて指を立て、頭を横に動かしてみる。遠くの壁に対して指がずれる。この視差が奥行きの手掛かりだ。カメラの向きだけを変えると、光線の出発点が動かない。</p>
+    <p>机の上の物を撮るときは、隣の写真に同じ模様を残し、高さを変えて二周する。写真の対応から位置と向きを求める工程がSfMである。<a href="../lab/projection/">投影の実験</a>で、同じ横移動でも奥行きで画面上のずれが変わることを確かめよう。</p>
+    <p class="further"><a href="https://note.com/satoooh/n/n1159dbc11ed9">note 第3章を読む ↗</a></p>
+    <nav class="turn" aria-label="第3章の前後"><span><a href="#gaussian">← 02　一粒の形と色</a></span><a href="#contents">目次</a><span><a href="#compositing">04　合成 →</a></span></nav>
+  </section>
   <section id="compositing">
     <h2><span>04</span> 重なった二粒を入れ替える</h2>
     <p>十字の位置だけを見てみよう。手前の粒が光の一部を遮り、奥の粒が残りの一部を遮る。最後に残った分だけ、背景が見える。</p>
@@ -52,6 +89,7 @@
     <div class="formula" data-tex="T=(1-\alpha_A)(1-\alpha_B)">T = (1 − αA)(1 − αB)</div>
     <p>たとえば両方ともこの画素で 0.5 なら、手前が半分、奥が四分の一、背景が四分の一。実験のつまみは粒の中心での値を変える。十字は中心から離れているので、そこでの α はつまみの値より小さい。</p>
     <p class="further"><a href="https://note.com/satoooh/n/n9b5e132982ef">note 第4章で投影と合成を読む ↗</a></p>
+    <nav class="turn" aria-label="第4章の前後"><span><a href="#photos">← 03　写真の撮り方</a></span><a href="#contents">目次</a><span><a href="#training">05　学習 →</a></span></nav>
   </section>
 
   <section id="training">
@@ -78,6 +116,7 @@
     <p>今度は題材を「細い縞と文字」にして、粒の上限を40個、400個の順に試そう。上限を変えると最初からやり直せる。密度制御をオンにして3,000反復すると、同じ教師画像に対するPSNRは約16.2 dBと約21.0 dBになる。</p>
     <p>PSNRが高いほど画素の二乗誤差は小さい。ここで比べたのは学習に使った一枚だ。実写の3DGSでは、学習に使わずに残しておいた視点からも見て、皿の縁が一本につながるか確かめよう。</p>
     <p class="further"><a href="https://note.com/satoooh/n/nffc9adf90f3a">note 第5章で実写の結果を読む ↗</a>　<a href="https://github.com/satoooh/gaussian-splatting-guide/tree/main/code/ch05_grad">一画素の勾配をPythonで確かめる ↗</a></p>
+    <nav class="turn" aria-label="第5章の前後"><span><a href="#compositing">← 04　合成</a></span><a href="#contents">目次</a><span><a href="#capture">06　実写の再現 →</a></span></nav>
   </section>
   <section id="capture">
     <h2><span>06</span> 写真から、回せる料理を作る</h2>
@@ -143,6 +182,7 @@ colmap model_analyzer --path sparse/0</code></pre>
       <p>補正後は画素の位置が変わる。<code>rectified/images</code> と <code>rectified/sparse</code> を対で使う。最初からPINHOLEと指定するだけでは写真の歪みは消えない。</p>
     </details>
     <p>最後に、補正した写真で学習する。作業フォルダに <code>brush_app</code> を置き、先ほどのコマンドで入力を <code>rectified</code> に、出力を <code>my-preview</code> に替える。自分で撮った枚数に応じて、保持視点がいくつ残ったかも確認しよう。</p>
+    <nav class="turn" aria-label="第6章の前後"><span><a href="#training">← 05　学習</a></span><a href="#contents">目次</a><span><a href="#diagnosis">07　診断 →</a></span></nav>
   </section>
 
   <section id="diagnosis">
@@ -173,6 +213,7 @@ colmap model_analyzer --path sparse/0</code></pre>
     <p>第5章のPyTorch版では、5,000反復から30,000反復までに学習視点のPSNRは29.8 dBから36.8 dBに上がった。ところが、保持視点では24.41 dBから23.73 dBに下がった。途中に小さな上下がある。毎回少しずつ悪くなるわけではない。</p>
     <p>この料理を別の向きから見せるなら、まず5,000反復のモデルを候補にする。次に、保持した写真と同じ角度から皿の縁を確かめ、最後に視点をゆっくり動かす。静止画の平均値には、動かしたときだけ現れるちらつきは写らない。</p>
     <p class="further"><a href="https://github.com/satoooh/gaussian-splatting-guide/blob/main/code/ch05_real/train_real.out.txt">保持視点の全61回の評価を読む ↗</a>　<a href="../lab/sh/">SHの次数を変える →</a></p>
+    <nav class="turn" aria-label="第7章の前後"><span><a href="#capture">← 06　実写の再現</a></span><a href="#contents">目次</a><span><a href="#quantize">08　圧縮 →</a></span></nav>
   </section>
   <section id="quantize">
     <h2><span>08</span> 皿の縁を残して、容量を減らす</h2>
@@ -210,6 +251,7 @@ colmap model_analyzer --path sparse/0</code></pre>
     <p><a href="../examples/ch08_playcanvas.html">PlayCanvasで猫を開く</a>例では、HTMLにSOGとカメラを指定する。<a href="../examples/ch08_spark.html">Sparkで料理を開く</a>例では、Three.jsの場面に.splatを置き、ドラッグで皿のまわりを回れるようにした。二つの例はモデルも形式も違う。表示までの秒数だけでビューアの速さは決められない。</p>
     <p>配信先で確かめるのは、最初に何秒で見えるか、回してもつやが急に変わらないか、画面を縦にしても皿が伸びないか、の三つである。ファイルが小さくても、展開した後のメモリまで同じ割合で減るとは限らない。</p>
     <p class="further"><a href="https://github.com/satoooh/gaussian-splatting-guide/tree/main/code/ch08_sizes">値を変えずに小さくする実験を読む ↗</a></p>
+    <nav class="turn" aria-label="第8章の前後"><span><a href="#diagnosis">← 07　診断</a></span><a href="#contents">目次</a><span><a href="#spacetime">09　4DGS →</a></span></nav>
   </section>
 
   <section id="spacetime">
@@ -241,6 +283,138 @@ colmap model_analyzer --path sparse/0</code></pre>
     <p>速度を0に固定すると18.70 dB、速度を学習すると21.47 dB。固定した場合にも、粒が現れたり消えたりする時刻は学習している。</p>
     <p>別の実験では、三次元の合成シーンを27台のカメラで50フレーム描いた。カメラ3台と10時刻の両方を学習から外し、その組み合わせ30枚で比べた。時間を持たない3DGSは23.52 dB、濃さだけが変わる粒は31.02 dB、中心も動く4Dガウシアンは31.76 dBだった。動く部分に絞ると順に13.30、24.09、26.93 dBになる。</p>
     <p>ここで扱ったのは<a href="https://arxiv.org/abs/2310.10642">時空間の粒を切る方式</a>だ。同じ4DGSという名前でも、<a href="https://arxiv.org/abs/2310.08528">基準の3Dモデルを時刻に応じて変形する方式</a>もある。どの値が時刻で変わるかを見れば、二つを読み分けられる。</p>
+    <nav class="turn" aria-label="第9章の前後"><span><a href="#quantize">← 08　圧縮</a></span><a href="#contents">目次</a><span><a href="#research">10　3DGSの改良研究 →</a></span></nav>
+  </section>
+  <section id="research">
+    <h2><span>10</span> 3DGSの改良研究を課題別に読む</h2>
+    <p>料理のモデルから粒を半分に減らしたら、描画は何倍速くなるだろうか。実際には一枚を描く時間が2.60ミリ秒から4.10ミリ秒に延びた。どうして粒を減らすと遅くなるのか。</p>
+    <h3>皿の縁を縮める</h3>
+    <p>まず、第4章で画面上の共分散に足した0.3画素²に戻ろう。画面を縮めてもこの値は変わらない。細い縁は太く濃くなる。かといって、ただ細くすると、粒が画素の中心と中心の間に入ったときに消えてしまう。</p>
+    <div class="experiment">
+      <details>
+        <summary>同じ粒を半画素動かすと、明るさの合計は変わる？</summary>
+        <p>中心で測ると、標準偏差0.15画素では約1から0.008未満まで落ちる。幅全体で平均すれば、光が隣の画素に移るだけで、合計は約0.376のままだ。</p>
+      </details>
+      <div data-lab="sampling"><noscript>この実験にはJavaScriptが必要です。</noscript></div>
+      <a class="standalone" href="../lab/sampling/">実験だけを開く</a>
+    </div>
+    <p><a href="https://arxiv.org/abs/2311.16493">Mip-Splatting</a>は、学習写真で見分けられる細かさに合わせて三次元の粒を平滑化し、描画時にも画素の面積を考慮する。上の実験は後者を理解するための一次元の例だ。</p>
+    <p>同じ料理で、gsplatの既定と画面側のアンチエイリアスを比べた。乱数の種を4通りに変え、学習に使わなかった7枚の平均PSNRを測った。</p>
+    <table class="study">
+      <thead><tr><th>描画の大きさ</th><th>既定</th><th>アンチエイリアス</th></tr></thead>
+      <tbody>
+        <tr><th>学習時と同じ</th><td>23.24〜24.03 dB</td><td>22.87〜23.79 dB</td></tr>
+        <tr><th>縦横とも約1/8</th><td>21.71〜22.56 dB</td><td>23.24〜24.37 dB</td></tr>
+      </tbody>
+    </table>
+    <div class="triptych">
+      <figure><img loading="lazy" width="190" height="240" src="./aa-photo.png" alt="面積平均で縮小した料理"><figcaption>写真</figcaption></figure>
+      <figure><img loading="lazy" width="190" height="240" src="./aa-default.png" alt="縁と影が太く濃く写る"><figcaption>既定</figcaption></figure>
+      <figure><img loading="lazy" width="190" height="240" src="./aa-antialiased.png" alt="既定に比べて皿の縁の太さが写真に近づく"><figcaption>平滑化あり</figcaption></figure>
+    </div>
+    <p>学習時の大きさだと、どちらが高いかは種で入れ替わる。縮小すると、アンチエイリアスを使った4回の最低値が、既定の4回の最高値を上回った。配信先の表示サイズで比べる理由がここにある。</p>
+    <h3>粒の数だけでは速さは決まらない</h3>
+    <p><a href="https://arxiv.org/abs/2404.09591">3DGS-MCMC</a>は、働きの小さな粒を別の位置に移す。既定の264,372粒に対し、上限を半分の132,186粒にした実行では、PSNRは24.03から24.26 dBへ上がった。ところが、描画時間は冒頭のとおりだ。粒が広い範囲にかかれば、一画素に重なる粒は増えうる。速度を見積もるなら、第4章のタイルごとの重なりも調べたい。</p>
+    <p class="fine">料理の写真44枚、gsplat 1.5.3、RTX 5090、7,000反復。時間は種42で保持7視点を100回描いた平均。粒数だけで速度差の原因までは決められない。</p>
+    <h3>何を変えた論文か</h3>
+    <p>魚眼カメラでは、画面端で線形近似がずれる。<a href="https://research.nvidia.com/labs/toronto-ai/3DGUT/">3DGUT</a>は粒を代表する点を実際のカメラで投影し、<a href="https://research.nvidia.com/labs/toronto-ai/3DGRT/">3DGRT</a>は光線から粒を調べる。どちらも第4章の投影に戻ると違いが分かる。</p>
+    <p>表面を取り出すなら、厚みのある粒を円盤に替える<a href="https://arxiv.org/abs/2403.17888">2DGS</a>がある。料理では机の法線がなめらかになった一方、PSNRは4回とも既定を下回った。見た目と表面の正しさは、別々に測る必要がある。</p>
+    <details class="commands">
+      <summary>残りの論点を、変える場所から探す</summary>
+      <ul>
+        <li>反射は方向と材質、角や平面は粒の形、重なりでの色の飛びは合成順を調べる。</li>
+        <li>学習の速さと粒数は第5章の密度制御に戻る。ブレには露光中の動き、写り込みには一枚だけに写る物や写真ごとの露出を考える。</li>
+        <li>街全体は距離別の詳細度、圧縮は第8章の保存形式、物を探して動かすには粒に意味や変形の情報を持たせる方法を読む。</li>
+      </ul>
+    </details>
+    <nav class="turn" aria-label="第10章の前後"><span><a href="#spacetime">← 09　4DGS</a></span><a href="#contents">目次</a><span><a href="#dynamic-research">11　4DGSの九つの論点 →</a></span></nav>
+  </section>
+
+  <section id="dynamic-research">
+    <h2><span>11</span> 4DGSの研究を九つの論点で読む</h2>
+    <p>打ったボールが、次のフレームではもう画面の端にある。別のカメラから同じ時刻をうまく描けても、飛んでいる途中のボールがどこにあったかは分からない。どの画像を学習から外せば、それを確かめられるだろうか。</p>
+    <div class="experiment">
+      <details>
+        <summary>カメラを1台外すだけで、時間の補間を測れる？</summary>
+        <p>同じ時刻がほかのカメラに残る。補間を測るなら、ある時刻を全カメラで学習から外す。両方を外すと、視点も時刻も新しい画像が残る。</p>
+      </details>
+      <div data-lab="holdout"><noscript>この実験にはJavaScriptが必要です。</noscript></div>
+      <a class="standalone" href="../lab/holdout/">実験だけを開く</a>
+    </div>
+    <p>第9章と同じ合成シーンでは、撮影位置が既知で時刻だけが新しい240枚で40.03 dB、両方が新しい30枚で31.76 dBだった。モデルは同じだ。論文の数字を比べる前に、表のどのマスが評価に使われたかを見たい。</p>
+    <h3>動きを表す</h3>
+    <ol>
+      <li><b>動きと出現。</b>同じ粒を追うのか、短い寿命の粒を入れ替えるのか。<a href="https://arxiv.org/abs/2312.16812">Spacetime Gaussians</a>では時間とともに位置や寄与が変わる。</li>
+      <li><b>フレームの間。</b>連続的な時刻を入力できることと、正しい位置を描けることは別だ。<a href="../lab/interp/">放物線の途中</a>を試す。</li>
+    </ol>
+    <h3>少ない観測から作る</h3>
+    <ol start="3">
+      <li><b>単眼動画。</b>物が小さくなったのか、遠くへ行ったのか。深度や点の追跡を手掛かりにする。</li>
+      <li><b>少数カメラ。</b>台数のほかに、同じ範囲が写るか、時刻とカメラ姿勢がそろうかを見る。</li>
+      <li><b>推論。</b>撮影ごとに粒を学習する時間と、事前に学習したモデルから粒を出す時間を分ける。</li>
+      <li><b>生成。</b><a href="https://arxiv.org/abs/2411.18613">CAT4D</a>のように別の方向の映像を生成してから再構成する場合、どの方向が実写かを確認する。</li>
+    </ol>
+    <h3>届けて使う</h3>
+    <ol start="7">
+      <li><b>配信。</b>動画全体の容量、今の時刻に必要な粒、端末が一枚を描く時間を分ける。</li>
+      <li><b>スポーツ。</b>小さく速いボールや人の重なりは、背景を含む平均値では見逃しやすい。動く領域を切り出す。</li>
+      <li><b>編集。</b>撮った動きを再生するだけでよいか。風の強さを後から変えるなら、動きの式を別に持つ選択もある。</li>
+    </ol>
+    <p>たとえば<a href="https://open4dgs.asunemlabs.com/">Open4DGS</a>の実験では50時刻すべてを学習した。第9章で外した10時刻をそのまま補間の評価には使えない。そこで両方が学習した40時刻と未学習の3台を組み合わせると、第9章のモデルは32.33 dB、Open4DGSは33.24 dBだった。使った画像数も前処理も違う。</p>
+    <p>論文ごとに「入力、時間の表現、学習方法、評価、公開物」の五つを書き出す。次章では入力した写真のほかに、どんな知識を使ったかを追う。</p>
+    <nav class="turn" aria-label="第11章の前後"><span><a href="#research">← 10　3DGSの改良研究</a></span><a href="#contents">目次</a><span><a href="#feedforward">12　予測と生成 →</a></span></nav>
+  </section>
+  <section id="feedforward">
+    <h2><span>12</span> 数枚の写真から粒を予測する</h2>
+    <p>第1章では、撮る料理が変わるたびに、粒の位置と形と色を学習し直した。たくさんの場面で、写真から粒を置く方法そのものを学習しておけばどうだろうか。</p>
+    <p>学習済みのネットワークに新しい写真を通し、一度の計算で結果を出すのがフィードフォワード方式だ。たとえば<a href="https://arxiv.org/abs/2312.12337">pixelSplat</a>は画素から奥行きの候補を予測し、カメラからその画素を通る方向に粒を置く。奥行きが少しずれると、別の写真から置いた粒と重ならない。</p>
+    <h3>カメラの位置が分からない場合</h3>
+    <p>第3章で触れた<a href="https://arxiv.org/abs/2503.11651">VGGT</a>は、写真からカメラと点の位置などを推定する。<a href="https://arxiv.org/abs/2505.23716">AnySplat</a>は未校正の写真から描画に使う粒まで出す。<a href="https://arxiv.org/abs/2403.20309">InstantSplat</a>のように、予測した形やカメラを初期値にして写真に合わせ直す方法もある。</p>
+    <p>料理の写真を2枚から44枚まで増やしてみた。7枚を残し、同じ場所からの描画を写真と比べた。下の図は入力が8枚のときだ。時間はAnySplatが重みを読み込んだ後の推論、最適化がSfMを除く7,000反復の学習だ。</p>
+    <table class="study">
+      <thead><tr><th>入力</th><th>AnySplat</th><th>シーンごとの最適化</th></tr></thead>
+      <tbody>
+        <tr><th>2枚</th><td>13.66 dB ／ 0.12秒</td><td>13.57 dB ／ 30秒</td></tr>
+        <tr><th>4枚</th><td>16.72 dB ／ 0.20秒</td><td>18.54 dB ／ 32秒</td></tr>
+        <tr><th>8枚</th><td>18.69 dB ／ 0.35秒</td><td>22.41 dB ／ 105秒</td></tr>
+        <tr><th>16枚</th><td>19.56 dB ／ 0.77秒</td><td>24.22 dB ／ 116秒</td></tr>
+        <tr><th>44枚</th><td>20.05 dB ／ 2.74秒</td><td>25.02 dB ／ 140秒</td></tr>
+      </tbody>
+    </table>
+    <p class="fine">RTX 5090、中央448×448画素。両方とも粒を固定し、評価カメラを写真に合わせた後の平均PSNR。AnySplatには推定した焦点距離を使った。カメラの調整時間は含めていない。</p>
+    <div class="triptych">
+      <figure><img loading="lazy" width="190" height="190" src="./grid-photo.jpg" alt="保持視点で撮った料理"><figcaption>写真</figcaption></figure>
+      <figure><img loading="lazy" width="190" height="190" src="./grid-anysplat-8.jpg" alt="8枚から予測した料理"><figcaption>AnySplat</figcaption></figure>
+      <figure><img loading="lazy" width="190" height="190" src="./grid-opt-8.jpg" alt="8枚で粒を調整した料理"><figcaption>最適化</figcaption></figure>
+    </div>
+    <p>注意点が二つある。最適化の初期点と姿勢は51枚すべてから求めた。8枚だけを渡して同じようにカメラが求まるとは限らない。実際にその8枚だけでCOLMAPを動かすと、登録できたのは4枚だった。</p>
+    <p>もう一つは評価用カメラの調整だ。44枚のAnySplatは、推定した座標をまとめてそろえた時点では12.75 dBだった。同じ粒でも、評価用の写真を使ってカメラを個別に合わせると20.05 dBになる。姿勢を含めて自動でどこまで合うかを見るには、調整前の値も必要になる。</p>
+    <h3>写らなかった裏側は、何を根拠に描いたか</h3>
+    <p>皿の裏に店名が書いてあるとする。一枚も裏を撮らなかった場合でも、生成モデルでありそうな文字を描くことはできる。その店名が合っているかを確かめるには、裏を写した写真が要る。</p>
+    <p>粒の根拠を三つに分けておく。複数の写真に共通して写った部分。学習済みモデルの事前知識で形を推定した部分。生成した別視点で埋めた部分だ。記録や点検に使うなら、元の写真まで戻って確かめられるようにする。</p>
+    <nav class="turn" aria-label="第12章の前後"><span><a href="#dynamic-research">← 11　4DGSの九つの論点</a></span><a href="#contents">目次</a><span><a href="#applications">13　活用事例 →</a></span></nav>
+  </section>
+
+  <section id="applications">
+    <h2><span>13</span> 映画、放送、地図で何を足したか</h2>
+    <p>テレビで、走る選手のまわりをカメラが回り込む映像を見たとする。選手が動いているから4DGSだろうか。競技場だけを3DGSで作り、その上に別の映像を重ねても、画面の中で選手は動く。</p>
+    <h3>動いたのはカメラか、被写体か</h3>
+    <p><a href="https://tech.ntv.co.jp/news/3dgs-award/">日本テレビ</a>が紹介したのは競技コースなどをスキャンしてCGにする工程だ。<a href="https://www.preferred.jp/ja/news/pr20260413">ドラマ『GIFT』の背景</a>も、多視点の写真から作った静的な場面を撮影カメラに合わせて合成した。</p>
+    <p>一方、映画『Superman』では<a href="https://www.framestore.com/events/superman-4d-gaussian-splatting-holograms">Framestoreがホログラム表現に4DGSを使った</a>。スポーツでは<a href="https://www.newworlddesigns.co.uk/case-studies/gracia-4dgs-live-sport-basketball/">New World DesignsとGracia</a>がバスケットボールを16台で撮影し、得点の瞬間に時刻を止めて視点を動かした。制作会社の実証と、試合の本放送での採用は分けて読む。</p>
+    <h3>どこまで近づけるか</h3>
+    <p>地図を開いたときに街の粒をすべて送ると、見ていない建物の裏側まで待つことになる。<a href="https://cesium.com/blog/2026/04/27/3d-gaussian-splats-lod/">Cesiumの3D Tiles</a>は場所と詳細度でデータを分ける。XRで部屋を見るときも、頭を動かしたときに間に合うか、近づいた先まで撮れているかが問題になる。</p>
+    <p>不動産や商品を見せるときと、文化財の形を記録するときでは、写っていない面の意味が変わる。<a href="https://izutsuya.io/2025/05/30/isesaki/">伊勢崎神社の事例</a>では東西南北の写真が一つにつながらず、方向別に作った四つのモデルを後から位置合わせした。第3章の撮り方の話がここに戻ってくる。</p>
+    <h3>見た目のほかに必要なもの</h3>
+    <ul>
+      <li><b>自動運転とロボット。</b><a href="https://developer.nvidia.com/omniverse/nurec">走行環境の再構成</a>と、車がどこを通れるかの判定には違う情報が要る。床を描けても、衝突判定に使える形があるとは限らない。</li>
+      <li><b>Webとゲームエンジン。</b>風に揺れる木を作る方法には、時間ごとの見え方を学習する方法と、静止した木の粒に風の式を掛ける方法がある。<a href="https://github.com/playcanvas/engine/blob/main/scripts/esm/gsplat/gsplat-trees.mjs">PlayCanvasの例</a>は高さに応じて粒を動かす。</li>
+      <li><b>医療画像の研究。</b><a href="https://arxiv.org/abs/2405.20693">R²-Gaussian</a>はX線の投影から内部を再構成するために、投影の計算を変えた。写真を表示する手順をそのまま使った例とは区別したい。</li>
+    </ul>
+    <p>自作の木で試すと、風の式を使った静的3DGSは約27万粒で22.40 dB、動画から学習した4Dガウシアンは約163万粒で20.92 dBだった。これは風の式を知っている合成シーンでの比較だ。式を持っておけば、風の強さも後から変えられる。</p>
+    <h3>最初の一枚に戻る</h3>
+    <p>第1章の鉢植えで、葉の裏をどこまで見せたいか決めてみよう。正面から少し回すだけなら、まずその範囲を撮って第6章の手順で一つ作る。裏まで見せるなら、裏にも回って撮る。葉の長さを測るなら、長さの分かる物も一緒に写して確かめる。</p>
+    <p>静物なら第6章で作り、第7章で欠陥を探し、第8章で届ける。動く物なら第11章で、手元にあるカメラと撮影条件に近い研究を選ぶ。最後に残すのは、作ったモデルと、それを確かめた一枚の写真だ。</p>
+    <nav class="turn" aria-label="第13章の前後"><span><a href="#feedforward">← 12　予測と生成</a></span><a href="#contents">目次</a><span><a href="../">実験一覧 →</a></span></nav>
   </section>
 </article>
 <a class="next" href="../rosetta/">一粒を表す59個の数を調べる <span>→</span></a>
