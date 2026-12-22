@@ -11,4 +11,6 @@ export const labs = [
   { id: 'quantize', title: '粒を圧縮して比べる', prompt: 'SHの次数、値の精度、粒の数。どれを減らすと皿の縁が崩れるか。', chapter: '08-delivery' },
   { id: 'interp', title: '撮影フレームの間を描画する', prompt: '粒を混ぜるか、動かすか。フレームを増やすと、ずれはどう減るか。', chapter: '09-dynamic' },
   { id: 'spacetime', title: '4Dガウシアンを時刻で切る', prompt: '傾きが速度に、時間方向の幅が寿命になる。', chapter: '09-dynamic' },
+  { id: 'sampling', title: '半画素の移動とちらつき', prompt: '同じ粒を半画素動かすと、どれだけ暗くなるか。', chapter: '10-research-foundations' },
+  { id: 'holdout', title: '視点と時刻を分けて測る', prompt: 'カメラと時刻の表から、評価に使う画像を選ぶ。', chapter: '11-research-2026' },
 ];

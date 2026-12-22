@@ -2,7 +2,7 @@
 
 note連載「Gaussian Splattingを学ぶ」のサンプルコードと、ブラウザで動かせる実験。
 
-- [Web教科書（第4〜9章）](https://satoooh.github.io/gaussian-splatting-guide/textbook/) ／ [一粒の59個の数と座標系](https://satoooh.github.io/gaussian-splatting-guide/rosetta/)
+- [Web教科書（全13章）](https://satoooh.github.io/gaussian-splatting-guide/textbook/) ／ [一粒の59個の数と座標系](https://satoooh.github.io/gaussian-splatting-guide/rosetta/)
 - 動かせる実験：https://satoooh.github.io/gaussian-splatting-guide/
 - サンプルコード：[code/](code/)
 
@@ -19,8 +19,12 @@ note連載「Gaussian Splattingを学ぶ」のサンプルコードと、ブラ�
 - 第8章　[粒を圧縮して比べる](https://satoooh.github.io/gaussian-splatting-guide/lab/quantize/)　料理を同じ視点から描き、残した容量と画素の差を比べる。
 - 第9章　[撮影フレームの間を描画する](https://satoooh.github.io/gaussian-splatting-guide/lab/interp/)　粒を混ぜるか、動かすか。フレームを増やすと、ずれはどう減るか。
 - 第9章　[4Dガウシアンを時刻で切る](https://satoooh.github.io/gaussian-splatting-guide/lab/spacetime/)　傾きが速度に、時間方向の幅が寿命になる。
+- 第10章　[半画素の移動とちらつき](https://satoooh.github.io/gaussian-splatting-guide/lab/sampling/)　同じ粒を半画素動かすと、どれだけ暗くなるか。
+- 第11章　[視点と時刻を分けて測る](https://satoooh.github.io/gaussian-splatting-guide/lab/holdout/)　カメラと時刻の表から、評価に使う画像を選ぶ。
 
 実験は素のJavaScriptで動く。Web教科書の数式にはCDNから読み込むKaTeXを使う。手元ではリポジトリのルートで `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` を実行し、http://127.0.0.1:8000/ を開く。Node.jsのテストは `node --test` で実行できる。
+
+第10章の実験は一次元ガウシアンの画素内平均を64点で近似する。第11章の実験は、第9章の合成シーンを27台×50時刻に分け、学習に使わなかった組の実測平均を表示する。第12章の予測と生成、第13章の活用事例へは[全章の目次](https://satoooh.github.io/gaussian-splatting-guide/textbook/#contents)から進める。
 
 ## 圧縮の実験
 

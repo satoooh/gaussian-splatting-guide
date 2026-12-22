@@ -19,11 +19,11 @@
 </header>
 <main id="main">
 <div class="intro">
-<p class="eyebrow">Gaussian Splatting　／　全11実験</p>
+<p class="eyebrow">Gaussian Splatting　／　全13実験</p>
 <h1>動かせる実験</h1>
 <p class="lead">note連載「Gaussian Splattingを学ぶ」の図を、自分で値を変えて確かめるためのページ。</p>
 </div>
-<a class="next" href="./textbook/">Web教科書　一画素から動く粒まで <span>→</span></a>
+<a class="next" href="./textbook/">Web教科書　全13章の目次と読み方 <span>→</span></a>
 <a class="next" href="./rosetta/">一粒を表す59個の数と座標系 <span>→</span></a>
 <h2>第1章　3D Gaussian Splattingとは何か</h2>
 <ul class="lab-list"><li><a href="./lab/real3d/">実写のスプラットを回す</a><br>観葉植物は113,648粒、料理は159,074粒。視点を動かして、葉や皿の縁を見てみよう。</li></ul>
@@ -41,6 +41,12 @@
 <ul class="lab-list"><li><a href="./lab/quantize/">粒を圧縮して比べる</a><br>SHの次数、値の精度、粒の数。どれを減らすと皿の縁が崩れるか。</li></ul>
 <h2>第9章　4D Gaussian Splatting（4DGS）の基礎</h2>
 <ul class="lab-list"><li><a href="./lab/interp/">撮影フレームの間を描画する</a><br>粒を混ぜるか、動かすか。フレームを増やすと、ずれはどう減るか。</li><li><a href="./lab/spacetime/">4Dガウシアンを時刻で切る</a><br>傾きが速度に、時間方向の幅が寿命になる。</li></ul>
+<h2>第10章　3DGSの改良研究</h2>
+<ul class="lab-list"><li><a href="./lab/sampling/">半画素の移動とちらつき</a><br>同じ粒を半画素動かすと、どれだけ暗くなるか。</li></ul>
+<h2>第11章　4DGSの九つの論点</h2>
+<ul class="lab-list"><li><a href="./lab/holdout/">視点と時刻を分けて測る</a><br>カメラと時刻の表から、評価に使う画像を選ぶ。</li></ul>
+<a class="next" href="./textbook/#feedforward">第12章　予測と生成 <span>→</span></a>
+<a class="next" href="./textbook/#applications">第13章　活用事例 <span>→</span></a>
 <p class="fine">本文のサンプルコードは<a href="https://github.com/satoooh/gaussian-splatting-guide/tree/main/code">GitHubのリポジトリ</a>にある。</p>
 </main>
 </body>
