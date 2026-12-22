@@ -4,15 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
+<link rel="icon" href="../../icon.svg" type="image/svg+xml">
 <title>実写のスプラットを回す | Gaussian Splattingを学ぶ</title>
 <link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="../../guide.css">
 </head>
 <body>
-<header class="site-header"><a class="site-title" href="../../">Gaussian Splattingを学ぶ　動かせる実験</a></header>
+<header class="site-header">
+  <a class="site-title" href="../../">Gaussian Splattingを学ぶ</a>
+  <nav aria-label="関連ページ">
+    <a href="../../">実験一覧</a>
+    <a href="../../textbook/">Web教科書</a>
+    <a href="https://note.com/satoooh/n/ne51332bb664c">note 第1章を読む ↗</a>
+  </nav>
+</header>
 <main id="main">
 <p class="eyebrow">第1章「3D Gaussian Splattingとは何か: メッシュ、NeRFと比べて理解する」</p>
 <h1>実写のスプラットを回す</h1>
-<p class="lead">写真から作った約11万個の粒。計算は惑星のときと変わらない。</p>
+<p class="lead">観葉植物は113,648粒、料理は159,074粒。視点を動かして、葉や皿の縁を見てみよう。</p>
 <div data-lab="real3d"><noscript>この実験にはJavaScriptが必要です。</noscript></div>
 <script type="module">
 import { mountLab } from '../../labs/loaders.mjs';

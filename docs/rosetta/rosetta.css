@@ -1,0 +1,54 @@
+[data-group="0"] { --tile: #f6bd48; }
+[data-group="1"] { --tile: #c8dcff; }
+[data-group="2"] { --tile: #f29b83; }
+[data-group="3"] { --tile: #88d6b5; }
+[data-group="4"] { --tile: #c4b0ed; }
+.anatomy { margin-top: 36px; }
+#hint { font-size: 15px; margin: 0 0 10px; }
+#cells { display: grid; grid-template-columns: repeat(15, 1fr); gap: 5px; }
+#cells button {
+  aspect-ratio: 1; background: var(--tile); color: #202636; min-height: 0;
+  font: 500 14px var(--font-mono); border-radius: 4px; border: 0; padding: 0;
+}
+#cells button:hover, #cells button[aria-pressed="true"] { box-shadow: inset 0 0 0 3px #202636; }
+#cells button[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 1px; font-weight: 800; }
+#cells button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+#legend { margin: 16px 0; display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 14px; }
+#legend span::before { content: ''; display: inline-block; margin-right: .4em; width: .8em; height: .8em; background: var(--tile); }
+#inspector, .precision { background: var(--wash); padding: 20px 24px; }
+#inspector p { margin: 6px 0; font-size: 16px; }
+.field-head, .bytes, .numbers { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px; }
+.field-head { font-size: 14px; }
+#name { font: bold 21px var(--font-mono); }
+.bytes, .numbers, .precision label { font-size: 15px; font-variant-numeric: tabular-nums; }
+#hex { font: 16px var(--font-mono); background: none; }
+.precision { border-top: 1px solid var(--line); }
+.precision p { margin: 8px 0 0; }
+.mapping th { min-width: 180px; }
+.mapping th:first-child { min-width: 216px; }
+.mapping tbody th { font-size: 15px; }
+.mapping code { font-weight: 400; font-size: 14px; }
+.mapping th:first-child { padding-left: 0; }
+.mapping td:last-child { padding-right: 0; }
+.equation { background: var(--wash); padding: 14px; text-align: center; }
+.key { margin-bottom: 56px; }
+.key dt { font-weight: 700; border-top: 1px solid var(--line); padding-top: 16px; }
+.key dd { margin: 6px 0 20px; }
+.camera { background: var(--wash); text-align: center; padding: 16px 0; }
+.camera fieldset { border: none; margin: 0; padding: 0; }
+.camera legend { font-size: 14px; color: var(--muted); margin: auto; }
+.camera label { display: inline-flex; align-items: center; gap: 6px; margin: 0 6px; min-height: 44px; font-size: 15px; }
+.camera svg { width: min(100%, 460px); display: block; margin: auto; }
+#point { font: bold 18px var(--font-mono); }
+@media (max-width: 710px) {
+  #cells { grid-template-columns: repeat(10, 1fr); gap: 4px; }
+  #cells button { font-size: 12px; }
+  #legend { gap: 4px 14px; }
+  #inspector, .precision { padding: 14px; }
+  .mapping, .mapping tbody, .mapping tr, .mapping td, .mapping th { display: block; padding: 0; border: none; }
+  .mapping thead { display: none; }
+  .mapping tr { padding-block: 14px; border-top: 1px solid var(--line); }
+  .mapping td { margin-top: 5px; }
+  .mapping td:last-child::before { content: '丸めの影響　'; color: var(--gold); }
+  .numbers { font-size: 13px; }
+}

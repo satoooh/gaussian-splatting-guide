@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<title>ガウシアン一粒の59個の数と座標系 | Gaussian Splattingを学ぶ</title>
+<link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="../guide.css">
+<link rel="stylesheet" href="./rosetta.css">
+<script type="module" src="./rosetta.mjs"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="site-title" href="../">Gaussian Splattingを学ぶ</a>
+  <nav aria-label="教材">
+    <a href="../">実験一覧</a>
+    <a href="../textbook/">Web教科書</a>
+    <a href="../rosetta/" aria-current="page">59個の数</a>
+  </nav>
+</header>
+<main>
+  <p class="eyebrow">ロゼッタストーン　／　3DGSの記号と実装</p>
+  <h1>一粒を表す59個の数</h1>
+  <p>3次までの球面調和関数（SH）を使うと、59個のうち48個を色が占める。一つのマスは32ビット浮動小数点数（float32）一つ。全部で <strong>59 × 4 = 236 バイト</strong> になる。</p>
+
+  <section class="anatomy" aria-label="一粒のバイト配置">
+    <p id="hint">マスを選ぶと、PLYの名前と保存位置が分かる。</p>
+    <div id="cells" role="group" aria-describedby="hint" aria-label="0から58までの値"></div>
+    <noscript>値の選択にはJavaScriptが必要です。下の対応表でも内訳を読めます。</noscript>
+    <div id="legend"></div>
+    <div id="inspector" aria-live="polite">
+      <div class="field-head"><strong id="name"></strong><span id="offset"></span></div>
+      <p id="meaning"></p>
+      <div class="bytes"><span id="sample"></span><code id="hex"></code></div>
+    </div>
+    <div class="precision">
+      <label for="bits">一つの値に使うビット数　<output for="bits" id="bit-count"></output></label>
+      <input type="range" min="4" max="16" value="8" id="bits">
+      <div class="numbers"><span>丸めた値 <b id="rounded"></b></span><span>絶対誤差 <b id="error"></b></span></div>
+      <p class="fine">上の例の値を −4 から 4 までの等間隔の目盛りに丸める実験。両端を含む目盛りは 2ⁿ 個。実際の圧縮形式では、属性ごとに範囲や符号化方法が異なる。</p>
+    </div>
+  </section>
+  <p class="fine">図は法線を省いたバイナリPLYの頂点一つを例に、先頭を0バイトとしている。ヘッダーの長さは含めない。例のバイト列はリトルエンディアン。ファイルを読むときは必ずヘッダーの property の順と型を確認する。</p>
+
+  <h2>式とファイルを行き来する</h2>
+  <p>保存した値が描画でどう使われ、丸めるとどこに差が出るかを見てみよう。バイト範囲は両端を含む。</p>
+  <table class="mapping">
+    <thead><tr><th>属性とバイト位置</th><th>記号と変換</th><th>丸めの影響</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">位置 μ　／　0–11<br><code>x, y, z</code></th><td>世界座標のまま保存。カメラ座標は <b>R<sub>cam</sub> μ + t</b>。</td><td>同じ横ずれでも近い粒ほど画面で大きくずれる。</td></tr>
+      <tr><th scope="row">基本色　／　12–23<br><code>f_dc_0…2</code></th><td>0次の係数。RGB 各色の定数項に <b>約0.282095</b> を掛ける。</td><td>全方向で色がずれる。</td></tr>
+      <tr><th scope="row">方向による色　／　24–203<br><code>f_rest_0…44</code></th><td>1〜3次のSH係数。<b>R・G・B 各15個</b>を色ごとに並べる。</td><td>視点を回すとハイライトの違いが分かる。</td></tr>
+      <tr><th scope="row">不透明度 o　／　204–207<br><code>opacity</code></th><td>保存値 a から <b>o = sigmoid(a)</b>。画素では重み g を掛けて α = og。</td><td>a が 0 付近のとき o は最も敏感に変わる。</td></tr>
+      <tr><th scope="row">スケール s　／　208–219<br><code>scale_0…2</code></th><td>各軸の対数 ℓ を <b>s = exp(ℓ)</b> で正の長さに戻す。</td><td>ℓ が 0.01 増えると長さは約1%増える。</td></tr>
+      <tr><th scope="row">回転 q　／　220–235<br><code>rot_0…3</code></th><td>順序は w, x, y, z。ゼロでない q を <b>q / ‖q‖</b> に正規化し R に変換。</td><td>向きの誤差は細長い粒の先端ほど目立つ。</td></tr>
+    </tbody>
+  </table>
+
+  <h3>色の48個はどこで使う？</h3>
+  <p>カメラから粒への単位方向 d に対し、各色について16個の係数 c と基底関数 Y の積を加える。下限は0。表示のための上限処理は別に行う。</p>
+  <p class="equation">色(d) = max(0, 0.5 + Σ<sub>k=0…15</sub> c<sub>k</sub> Y<sub>k</sub>(d))</p>
+  <p>例えば緑の1次の最初の係数は <code>f_rest_15</code>。0次は別に持つので、残りは各色につき 3 + 5 + 7 = 15 個だ。<a href="../lab/sh/">次数を下げて色を見る →</a></p>
+
+  <h3>同じ文字を、章ごとに読み分ける</h3>
+  <dl class="key">
+    <dt><a href="https://note.com/satoooh/n/n5d928cc93e18">第2章</a>　形</dt>
+    <dd>q から作った粒の回転 R と S = diag(s) から、共分散 Σ = R S Sᵀ Rᵀ を作る。<a href="../lab/covariance/">粒を回す</a></dd>
+    <dt><a href="https://note.com/satoooh/n/n1159dbc11ed9">第3章</a>　カメラ</dt>
+    <dd>外部パラメータの R は世界からカメラへの回転 R<sub>cam</sub>。粒の回転とは独立。カメラ中心は −R<sub>cam</sub>ᵀ t。</dd>
+    <dt><a href="../lab/projection/">第4章</a>　投影</dt>
+    <dd>W = R<sub>cam</sub> と書き、投影のヤコビ行列 J で画面上の共分散を JWΣWᵀJᵀ と近似する。実写コードはさらに 0.3 I を足す。</dd>
+    <dt><a href="../textbook/#training">第5章</a>　学習</dt>
+    <dd>スケール s と不透明度 o の代わりに対数 ℓ とロジット a を更新する。SHは0次とそれ以外で学習率を変える。</dd>
+    <dt><a href="https://github.com/satoooh/gaussian-splatting-guide/tree/main/code/ch08_sizes">第8章</a>　配信</dt>
+    <dd>法線3個を含む場合は62個で248バイト。<a href="../lab/real3d/">実写Lab</a> の .splat は一粒32バイトで、方向別のSH係数を持たない。</dd>
+  </dl>
+
+  <h2>カメラの上下と前後をそろえる</h2>
+  <p>カメラの右下にある同じ点を、二つのカメラ座標系で表してみよう。切り替えると y と z の符号が同時に変わる。</p>
+  <div class="camera">
+    <fieldset>
+      <legend>カメラ座標系</legend>
+      <label><input type="radio" name="camera" value="1" checked>COLMAP</label>
+      <label><input type="radio" name="camera" value="-1">OpenGL / Three.js</label>
+    </fieldset>
+    <svg viewBox="0 0 320 152" role="img" aria-label="カメラは右を向く。点は光軸より下にあり、座標系を切り替えても動かない。">
+      <path d="M15 75L53 55V95Z" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path d="M15 75H293 M82 18V134" stroke="currentColor" stroke-dasharray="3 4"/>
+      <path d="M289 71L295 75L289 79 M78 130L82 136L86 130" stroke="currentColor" fill="none"/>
+      <path d="M15 75L241 115V75" stroke="var(--gold)" fill="none"/>
+      <circle cx="241" cy="115" r="5" fill="#efa900"/>
+      <g fill="currentColor" font-size="12"><text x="94" y="28">横から見た配置</text>
+        <text id="down" x="92" y="137">+y</text><text id="front" x="273" y="64">+z</text>
+        <text x="252" y="120">点 P</text></g>
+    </svg>
+    <output id="point">P = (1, 2, 5)</output>
+  </div>
+  <p>どちらも +x は右。<a href="https://colmap.github.io/format.html">COLMAP</a> は +y が下で +z が前、<a href="https://threejs.org/docs/pages/Camera.html">Three.jsのカメラ</a> は +y が上で −z が前。変換は (x, y, z) → (x, −y, −z)。世界座標の上下はシーンによって異なる。</p>
+  <p>世界からカメラへの変換なら、diag(1, −1, −1) を回転と並進の両方に左から掛ける。カメラを世界に置く姿勢が欲しい場合は、変換後の外部行列を逆にする。画像の上下反転だけでは前後が合わない。</p>
+  <p class="fine">実装を読む　<a href="https://github.com/graphdeco-inria/gaussian-splatting/blob/54c035f/scene/gaussian_model.py">PLYの属性と活性化関数</a>　<a href="https://github.com/satoooh/gaussian-splatting-guide/blob/main/code/ch05_real/render_real.py">SHと投影</a></p>
+  <a class="next" href="../textbook/">Web教科書で粒を重ねてみる <span>→</span></a>
+</main>
+</body>
+</html>
