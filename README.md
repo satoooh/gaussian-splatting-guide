@@ -8,7 +8,7 @@ note連載「Gaussian Splattingを学ぶ」のサンプルコードと、ブラ�
 
 ## 動かせる実験
 
-- 第1章　[実写のスプラットを回す](https://satoooh.github.io/gaussian-splatting-guide/lab/real3d/)　観葉植物は113,648粒、料理は159,074粒。視点を動かして、葉や皿の縁を見てみよう。
+- 第1章　[実写のスプラットを回す](https://satoooh.github.io/gaussian-splatting-guide/lab/real3d/)　観葉植物は113,648粒、[料理](https://satoooh.github.io/gaussian-splatting-guide/lab/real3d/?題材=bowl)はBrushで学習した159,074粒。視点を動かして、葉や皿の縁を見てみよう。
 - 第2章　[形を作る](https://satoooh.github.io/gaussian-splatting-guide/lab/covariance/)　回しても変わらない値と、変わる値を見分ける。
 - 第2章　[方向で変わる色](https://satoooh.github.io/gaussian-splatting-guide/lab/sh/)　次数を下げると、ハイライトはどうなるか。
 - 第4章　[画面へ投影する](https://satoooh.github.io/gaussian-splatting-guide/lab/projection/)　近づけたとき、近似と実際の輪郭はどこからずれるか。
