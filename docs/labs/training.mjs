@@ -10,7 +10,7 @@ export function mount(root) {
   const chart = canvas(640, 110, 'PSNRとGaussian数の推移');
   for (const view of [truth, error]) view.node.classList.add('lab-pixels');
   const subject = choice('題材', { ...Object.fromEntries(Object.entries(targets).map(([id, item]) => [id, item.label])), file: '自分の画像…' });
-  const capacity = choice('粒の上限', { 40: '40個', 200: '200個', 600: '600個' }, '600');
+  const capacity = choice('粒の上限', { 40: '40個', 200: '200個', 400: '400個', 600: '600個' }, '600');
   const outlines = toggle('楕円を表示', true);
   const growth = toggle('密度制御', true);
   const run = el('button', { type: 'submit' }, '学習する');
@@ -30,7 +30,7 @@ export function mount(root) {
     initialize(model, target, random, 24);
     history = [];
     events = [];
-    lastEvent = '初期状態: ランダムな位置に24個。色だけ教師画像から取った。';
+    lastEvent = '初期状態ではランダムな位置に24個。色だけ教師画像から取った。';
     truth.put(target);
     lossAndGradients(model, target); // 反復0のPSNRを出すために損失だけを求める。粒はまだ動かさない
     run.textContent = '学習する';

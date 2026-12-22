@@ -1,6 +1,6 @@
 // 実験の一覧。章のMarkdownからは [表示名](/lab/ID/) の一行で埋め込める。
 export const labs = [
-  { id: 'real3d', title: '実写のスプラットを回す', prompt: '写真から作った約11万個の粒。計算は惑星のときと変わらない。', chapter: '01-overview' },
+  { id: 'real3d', title: '実写のスプラットを回す', prompt: '観葉植物は113,648粒、料理は159,074粒。視点を動かして、葉や皿の縁を見てみよう。', chapter: '01-overview' },
   { id: 'training', title: '学習を見る', prompt: '粒が増えるたびに、どこの細部が現れるかを追う。', chapter: '05-learning' },
   { id: 'covariance', title: '形を作る', prompt: '回しても変わらない値と、変わる値を見分ける。', chapter: '02-gaussians' },
   { id: 'sh', title: '方向で変わる色', prompt: '次数を下げると、ハイライトはどうなるか。', chapter: '02-gaussians' },

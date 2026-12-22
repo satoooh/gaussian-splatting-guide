@@ -1,3 +1,4 @@
+import { sortDepth } from '../lib/depth.mjs';
 import { el, slider, choice, theme, onTheme } from './ui.mjs';
 
 // .splat形式を読む。1粒32バイト: 位置(float32×3)、スケール(float32×3)、色と不透明度(uint8×4)、回転(uint8×4, w x y z)。
@@ -38,7 +39,6 @@ export function orbit(scene, yaw, pitch, distance = 5) {
 export function drawScene(scene, cam, rgb, trans, width, height, focal, background, sorting = true, mode = 'splat') {
   const { count, pos, cov, rgba, work } = scene, [r0, r1, r2] = cam.rows, eye = cam.eye;
   const limX = 0.65 * width / focal, limY = 0.65 * height / focal;
-  let near = Infinity, far = -Infinity;
   for (let i = 0; i < count; i += 1) {
     const tx = pos[i * 3] - eye[0], ty = pos[i * 3 + 1] - eye[1], tz = pos[i * 3 + 2] - eye[2];
     const x = r0[0] * tx + r0[1] * ty + r0[2] * tz, y = r1[0] * tx + r1[1] * ty + r1[2] * tz, z = r2[0] * tx + r2[1] * ty + r2[2] * tz;
@@ -53,16 +53,11 @@ export function drawScene(scene, cam, rgb, trans, width, height, focal, backgrou
     work.b[i] = n0 * s0 + n1 * s1 + n2 * s2;
     work.c[i] = n0 * (xx * n0 + xy * n1 + xz * n2) + n1 * (xy * n0 + yy * n1 + yz * n2) + n2 * (xz * n0 + yz * n1 + zz * n2) + 0.3;
     work.u[i] = width / 2 + fz * x; work.v[i] = height / 2 + fz * y; work.depth[i] = z;
-    if (z < near) near = z;
-    if (z > far) far = z;
   }
-  // 奥行きを65536段に分けて数え上げる並べ替え。粒が多くても速い。
-  const order = work.order, buckets = new Uint32Array(65537), scale = 65535 / Math.max(far - near, 1e-6);
+  const order = work.order;
   let visible = 0;
   if (sorting) {
-    for (let i = 0; i < count; i += 1) if (work.depth[i] > 0) buckets[((work.depth[i] - near) * scale | 0) + 1] += 1;
-    for (let b = 1; b <= 65536; b += 1) buckets[b] += buckets[b - 1];
-    for (let i = 0; i < count; i += 1) if (work.depth[i] > 0) { order[buckets[(work.depth[i] - near) * scale | 0]++] = i; visible += 1; }
+    visible = sortDepth(work.depth, order, false).length;
   } else {
     for (let i = 0; i < count; i += 1) if (work.depth[i] > 0) order[visible++] = i;
   }
@@ -97,8 +92,8 @@ export function drawScene(scene, cam, rgb, trans, width, height, focal, backgrou
 
 // 同梱している実写のシーン。view は周回の中心、広がり、上方向で、省くと粒の散らばりから決める。
 export const SCENES = {
-  plant: { label: '観葉植物（約11万粒）', url: new URL('../splats/plant.splat', import.meta.url).href, yaw: 35, pitch: 18, distance: 5, credit: ['Houseplant', 'https://marcelpadilla.com/Gaussian_Splat_Object_Dataset/', 'Marcel Padilla', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/', '元データから描画。'] },
-  bowl: { label: '料理（約16万粒、この連載で学習）', url: new URL('../splats/bowl.splat', import.meta.url).href, yaw: 23, pitch: 52, distance: 2.2, view: { center: [0.2, 2.37, 2.6], radius: 1.76, up: [-0.073, -0.775, -0.628] }, credit: ['chili-salmon-bowl', 'https://huggingface.co/datasets/promc/reconstruction-scenes', 'Charin Rungchaowarat', 'CC0 1.0', 'https://creativecommons.org/publicdomain/zero/1.0/', '写真44枚からBrushで学習（残りの7枚は評価用）。'] },
+  plant: { label: '観葉植物（113,648粒）', url: new URL('../splats/plant.splat', import.meta.url).href, yaw: 35, pitch: 18, distance: 5, credit: ['Houseplant', 'https://marcelpadilla.com/Gaussian_Splat_Object_Dataset/', 'Marcel Padilla', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/', '元データから描画。'] },
+  bowl: { label: '料理（159,074粒）', url: new URL('../splats/bowl.splat', import.meta.url).href, yaw: 23, pitch: 52, distance: 2.2, view: { center: [0.2, 2.37, 2.6], radius: 1.76, up: [-0.073, -0.775, -0.628] }, credit: ['chili-salmon-bowl', 'https://huggingface.co/datasets/promc/reconstruction-scenes', 'Charin Rungchaowarat', 'CC0 1.0', 'https://creativecommons.org/publicdomain/zero/1.0/', '写真44枚からBrushで学習（残りの7枚は評価用）。'] },
 };
 
 // GPUでの描画。計算は上の drawScene と同じで、投影と重みの計算をシェーダに移し、並べ替えだけをCPUで行う。
@@ -164,25 +159,19 @@ function gpuView(canvas) {
     },
     render(cam, background) {
       const { count, pos } = scene, [r0, r1, r2] = cam.rows, eye = cam.eye;
-      let near = Infinity, far = -Infinity;
       for (let i = 0; i < count; i += 1) {
         const z = r2[0] * (pos[i * 3] - eye[0]) + r2[1] * (pos[i * 3 + 1] - eye[1]) + r2[2] * (pos[i * 3 + 2] - eye[2]);
-        depth[i] = z;
-        if (z < near) near = z;
-        if (z > far) far = z;
+        depth[i] = z < 0.05 ? -1 : z;
       }
-      const buckets = new Uint32Array(65537), scale = 65535 / Math.max(far - near, 1e-6);
-      for (let i = 0; i < count; i += 1) buckets[65535 - ((depth[i] - near) * scale | 0) + 1] += 1; // 奥が先
-      for (let b = 1; b <= 65536; b += 1) buckets[b] += buckets[b - 1];
-      for (let i = 0; i < count; i += 1) order[buckets[65535 - ((depth[i] - near) * scale | 0)]++] = i;
+      const visible = sortDepth(depth, order, true);
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clearColor(...background, 1);
       gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.bufferData(gl.ARRAY_BUFFER, order, gl.DYNAMIC_DRAW);
+      gl.bufferData(gl.ARRAY_BUFFER, visible, gl.DYNAMIC_DRAW);
       gl.uniform3fv(uniform('u_r0'), r0); gl.uniform3fv(uniform('u_r1'), r1); gl.uniform3fv(uniform('u_r2'), r2); gl.uniform3fv(uniform('u_eye'), eye);
       gl.uniform1f(uniform('u_focal'), canvas.width * 0.9);
       gl.uniform2f(uniform('u_viewport'), canvas.width, canvas.height);
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, visible.length);
     },
   };
 }

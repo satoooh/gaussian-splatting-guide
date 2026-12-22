@@ -22,7 +22,8 @@ export function slider(label, { min, max, step = 1, value, format = v => v }) {
 
 export function choice(label, options, value = Object.keys(options)[0]) {
   const input = el('select', {}, ...Object.entries(options).map(([value, text]) => el('option', { value }, text)));
-  input.value = given.get(label) ?? value;
+  const requested = given.get(label);
+  input.value = Object.hasOwn(options, requested) ? requested : value;
   return { root: el('label', {}, label, input), input, get value() { return input.value; } };
 }
 

@@ -1,0 +1,110 @@
+/* 本文、実験、早見表の共通の組版 */
+:root {
+  --paper: light-dark(#faf9f5, #191b1d);
+  --ink: light-dark(#222523, #f3f2ee);
+  --muted: light-dark(#5e625e, #b9bdb9);
+  --line: light-dark(#d5d5cb, #484c50);
+  --wash: light-dark(#efeee8, #292c30);
+  --link: light-dark(#254d97, #a8c6ff);
+  --visited: var(--link);
+  --gold: light-dark(#905400, #ffd26b);
+  --heading: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif CJK JP', serif;
+}
+body { font-size: 17px; line-height: 1.95; }
+.site-header, main { width: min(100% - 40px, 760px); }
+.site-header { gap: 0 12px; padding-block: 18px 12px; }
+.site-title { font-size: 15px; letter-spacing: 0; }
+.site-title::before {
+  content: ''; display: inline-block; width: 1.6em; height: .94em; vertical-align: -.06em;
+  margin-right: .55em; background: url(./icon.svg) center / 100% auto no-repeat;
+}
+.site-header nav { font-size: 14px; gap: 0 18px; }
+.site-header nav a { min-height: 44px; border-width: 2px; }
+.site-header nav a[aria-current] { color: var(--ink); border-color: #fabd26; }
+main { padding-block: clamp(32px, 6vw, 64px) 72px; }
+h1, h2, h3 { text-wrap: balance; }
+main:has(> [data-lab]) h1 { font-size: clamp(25px, 5.8vw, 43px); }
+h1 { font: 700 clamp(31px, 6vw, 53px)/1.36 var(--heading); letter-spacing: .025em; }
+h2 { font-size: clamp(22px, 3.7vw, 30px); letter-spacing: 0; }
+h2 span { font: 500 .7em var(--font-mono); color: var(--gold); margin-right: .6em; }
+h3 { font-size: 21px; }
+p { margin: 18px 0; }
+.eyebrow { margin: 0 0 16px; color: var(--gold); font-weight: 650; }
+.lead { font-size: 18px; }
+.intro { position: relative; isolation: isolate; }
+.intro::after {
+  position: absolute; inset: 0 0 auto auto; width: 34%; height: 165px;
+  z-index: -1; content: ''; transform: rotate(-23deg);
+  background: radial-gradient(ellipse 39% 24% at 52% 63%, #2459c6ac, transparent),
+              radial-gradient(ellipse 48% 34% at 41% 39%, #ffb700, transparent);
+}
+.intro p:last-child { margin-top: 30px; }
+article section { border-top: 1px solid var(--line); margin-top: 44px; }
+article section h2 { margin-top: 36px; }
+article section p { max-width: 38em; }
+.experiment { margin: 32px 0; padding: 0 0 12px; border-block: 1px solid var(--line); }
+.experiment details { margin-bottom: 16px; }
+.experiment summary { padding-block: 16px; font-size: 17px; list-style: none; }
+.experiment summary::-webkit-details-marker { display: none; }
+.experiment summary::before { content: '予想'; color: var(--gold); margin-right: 1em; font-size: 14px; }
+.experiment summary::after { content: '答え ＋'; float: right; color: var(--link); font-size: 14px; }
+.experiment details[open] summary::after { content: '閉じる −'; }
+.experiment summary { display: flow-root; }
+.experiment details p { margin-top: 0; }
+.formula { font-size: clamp(15px, 2.5vw, 20px); padding-block: 8px; text-align: center; }
+.katex-display { margin: .6em 0; }
+.swatches, .swatches span { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.swatches { gap: 14px 36px; margin: 24px 0; font-size: 16px; font-variant-numeric: tabular-nums; }
+.swatches i { width: 34px; height: 34px; border-radius: 50%; }
+.further, .standalone { font-size: 14px; }
+.standalone { display: block; text-align: right; }
+.next, .next:visited { display: flex; align-items: center; justify-content: space-between; color: var(--ink); text-decoration: none; font-weight: 700; padding: 18px 0; border-top: 1px solid var(--line); }
+.next span { font-size: 24px; color: var(--gold); }
+.next:hover { color: var(--link); }
+article + .next { margin-top: 56px; }
+.lab-list { margin-top: 16px; }
+.lab-list li { margin: 0; padding-block: 16px; font-size: 15px; }
+.lab-list a { font-size: 18px; }
+.lab-widget .controls { gap: 10px 28px; margin-block: 16px; }
+.lab-widget .controls label { font-size: 15px; gap: 0; }
+.lab-widget select { padding: 8px 12px; min-height: 44px; }
+[data-lab='covariance'] .lab-readout { font-family: var(--font-mono); }
+.lab-readout { border-color: #edb020; font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
+input[type='range'], input[type='checkbox'] { accent-color: var(--link); }
+.lab-widget button { padding: 8px 16px; }
+
+[data-lab='compositing'] .controls { align-items: end; }
+.shares { display: flex; margin-top: 12px; border-radius: 4px; overflow: hidden; }
+.shares span { flex-basis: 0; min-width: 0; overflow: hidden; text-align: center; font-size: 14px; font-weight: 650; white-space: nowrap; }
+.still .shares { display: none; }
+@media (max-width: 660px) {
+  .intro::after { width: 24%; height: 88px; top: -24px; right: 6px; }
+  .site-header { display: block; padding-block: 10px 6px; }
+  .site-header nav { gap: 0 14px; font-size: 13px; }
+  .lab-widget .controls { gap: 8px 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lab-widget .controls label { font-size: 14px; }
+  [data-lab='training'] .controls { grid-template-columns: 1fr; }
+  .lab-widget .controls label:has(select) { grid-column: 1 / -1; }
+  [data-lab='compositing'] .controls label:nth-child(2) { grid-column: 1 / -1; }
+  .lab-widget select { font-size: 15px; }
+  .lab-actions button { font-size: 15px; }
+  [data-lab='splat3d'] .controls .lab-actions { grid-column: 1 / -1; margin: 0; }
+  [data-lab='interp'] .controls .lab-actions { margin: 0; }
+  [data-lab='training'] .lab-actions { display: grid; grid-template-columns: repeat(2, 1fr); }
+  .lab-widget .lab-actions button { padding-inline: 8px; }
+  .lab-actions { gap: 6px 12px; }
+  .lab-toggle { font-size: 14px !important; }
+  .lab-readout { padding-inline: 10px 0; }
+  .experiment summary::after { display: block; float: none; }
+  .swatches { display: grid; }
+  .formula .katex { font-size: 1.04em; }
+  .lab-pair { gap: 10px; }
+  .lab-widget figcaption { font-size: 13px; }
+  .lab-widget input[type='range'] { margin: 0; }
+}
+@media (max-width: 380px) {
+  .site-header, main { width: calc(100% - 28px); }
+  h1 { font-size: 28px; }
+  .intro::after { width: 21%; }
+  .site-header nav { gap: 0 9px; font-size: 12px; }
+}

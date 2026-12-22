@@ -11,6 +11,10 @@ export function mount(root) {
   const alpha = slider('Aのピーク不透明度', { min: 0, max: 1, step: 0.05, value: 0.5, format: v => v.toFixed(2) });
   const beta = slider('Bのピーク不透明度', { min: 0, max: 1, step: 0.05, value: 0.5, format: v => v.toFixed(2) });
   const front = choice('前後関係', { a: 'Aが手前', b: 'Bが手前' });
+  // 十字の一画素を拡大して、手前・奥・背景の取り分を同じ順に並べる。
+  const shares = [el('span'), el('span'), el('span')];
+  const bar = el('div', { className: 'shares' }, ...shares);
+  bar.setAttribute('aria-hidden', 'true');
   const readout = el('pre', { className: 'lab-readout' });
   readout.setAttribute('aria-live', 'polite');
   const rgb = new Float32Array(640 * 320 * 3);
@@ -34,15 +38,26 @@ export function mount(root) {
     g.strokeStyle = c.ink;
     g.lineWidth = 1.5;
     g.beginPath();
-    g.moveTo(314, 160); g.lineTo(326, 160); g.moveTo(320, 154); g.lineTo(320, 166);
+    const x = 320.5, y = 160.5;
+    g.moveTo(x - 6, y); g.lineTo(x + 6, y); g.moveTo(x, y - 6); g.lineTo(x, y + 6);
     g.stroke();
-    const [first, second] = samples(320, 160);
+    const [first, second] = samples(x, y);
     const center = composite([first, second], c.background);
     const w1 = first.alpha, w2 = (1 - first.alpha) * second.alpha, w3 = 1 - center.alpha;
-    readout.textContent = `十字の画素の配分  手前${first.name} ${w1.toFixed(3)} ＋ 奥${second.name} ${w2.toFixed(3)} ＋ 背景 ${w3.toFixed(3)} ＝ 1\n合成不透明度 ${center.alpha.toFixed(3)} ／ RGB ${center.rgb.map(v => v.toFixed(3)).join(', ')}`;
+    const labels = [first.name, second.name, '背景'];
+    const fills = [first.rgb, second.rgb, c.background];
+    [w1, w2, w3].forEach((weight, i) => {
+      const part = shares[i];
+      part.style.flexGrow = weight;
+      part.style.background = `rgb(${fills[i].map(v => Math.round(v * 255)).join(' ')})`;
+      part.style.color = i === 2 ? c.ink : labels[i] === 'A' ? '#151515' : '#fff';
+      part.textContent = weight < (i === 2 ? 0.12 : 0.06) ? '' : labels[i];
+    });
+    readout.textContent = `十字の画素の配分  手前${first.name} ${w1.toFixed(3)} ＋ 奥${second.name} ${w2.toFixed(3)} ＋ 背景 ${w3.toFixed(3)} ≈ 1\n合成不透明度 ${center.alpha.toFixed(3)} ／ RGB ${center.rgb.map(v => v.toFixed(3)).join(', ')}`;
   }
 
-  root.append(el('div', { className: 'lab-frame' }, view.node), el('div', { className: 'controls' }, sx.root, sy.root, angle.root, alpha.root, beta.root, front.root), readout);
+  root.append(el('div', { className: 'lab-frame' }, view.node), bar, readout,
+    el('div', { className: 'controls' }, front.root, angle.root, sx.root, sy.root, alpha.root, beta.root));
   [sx, sy, angle, alpha, beta, front].forEach(control => control.input.addEventListener('input', draw));
   onTheme(draw);
   draw();

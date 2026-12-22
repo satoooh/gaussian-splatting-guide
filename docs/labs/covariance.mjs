@@ -41,7 +41,7 @@ export function mount(root) {
     arrow(g, 320, 160, 320 + cos * sx.value * unit, 160 - sin * sx.value * unit);
     arrow(g, 320, 160, 320 - sin * sy.value * unit, 160 - cos * sy.value * unit);
     const f = v => v.toFixed(2).padStart(6);
-    readout.textContent = `Σ = [${f(xx)} ${f(xy)} ]   主軸の長さ（固有値の平方根） ${Math.max(sx.value, sy.value).toFixed(1)} と ${Math.min(sx.value, sy.value).toFixed(1)}\n    [${f(xy)} ${f(yy)} ]   実線は1σ、破線は2σ`;
+    readout.textContent = `Σ = [${f(xx)} ${f(xy)} ]\n    [${f(xy)} ${f(yy)} ]\n主軸の半径（1σ） ${Math.max(sx.value, sy.value).toFixed(1)} と ${Math.min(sx.value, sy.value).toFixed(1)}　実線は1σ、破線は2σ`;
   }
 
   root.append(el('div', { className: 'lab-frame' }, view.node), el('div', { className: 'controls' }, sx.root, sy.root, angle.root), readout);

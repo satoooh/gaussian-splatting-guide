@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<title>一画素から始める3DGSの学習 | Gaussian Splattingを学ぶ</title>
+<link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="../guide.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
+<script type="module" src="./textbook.mjs"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="site-title" href="../">Gaussian Splattingを学ぶ</a>
+  <nav aria-label="教材">
+    <a href="../">実験一覧</a>
+    <a href="../textbook/" aria-current="page">Web教科書</a>
+    <a href="../rosetta/">59個の数</a>
+  </nav>
+</header>
+<main>
+<article>
+  <div class="intro">
+    <p class="eyebrow">Web教科書　／　第4章・第5章</p>
+    <h1>一画素の色から、<br>粒の直し方を探る</h1>
+    <p>黄色と青の粒が重なっている。手前の黄色を濃くすると、後ろの青も見えにくくなる。この小さな変化が、写真に近づく手がかりになる。</p>
+  </div>
+
+  <section id="compositing">
+    <h2><span>04</span> 重なった二粒を入れ替える</h2>
+    <p>十字の位置だけを見てみよう。手前の粒が光の一部を遮り、奥の粒が残りの一部を遮る。最後に残った分だけ、背景が見える。</p>
+    <div class="experiment">
+      <details>
+        <summary>前後を入れ替えると、背景の取り分は変わる？</summary>
+        <p>変わらない。各粒を通り抜ける割合を掛けると、順番を変えても積は同じになる。黄色と青の取り分は変わるので、混ざった色は変わる。</p>
+      </details>
+      <div data-lab="compositing"><noscript>実験にはJavaScriptが必要です。</noscript></div>
+      <a class="standalone" href="../lab/compositing/">実験だけを開く ↗</a>
+    </div>
+
+    <h3>なぜ背景だけ変わらないのか</h3>
+    <p>十字での不透明度を α と書く。A が手前なら、A が取る割合は α<sub>A</sub>、B が取る割合は残りに α<sub>B</sub> を掛けたものだ。背景の取り分 T はこうなる。</p>
+    <div class="formula" data-tex="T=(1-\alpha_A)(1-\alpha_B)">T = (1 − αA)(1 − αB)</div>
+    <p>たとえば両方ともこの画素で 0.5 なら、手前が半分、奥が四分の一、背景が四分の一。実験のつまみは粒の中心での値を変える。十字は中心から離れているので、そこでの α はつまみの値より小さい。</p>
+    <p class="further"><a href="https://note.com/satoooh/n/n9b5e132982ef">note 第4章で投影と合成を読む ↗</a></p>
+  </section>
+
+  <section id="training">
+    <h2><span>05</span> 写真に近づく向きを探す</h2>
+    <p>今度は黒い背景に、手前が赤、奥が青の二粒を置く。どちらも画素での α は 0.5。いまの色と、写真に写った目標の色を RGB の順に並べる。</p>
+    <div class="swatches">
+      <span><i style="background:rgb(50% 0% 25%)"></i>いま　(0.50, 0, 0.25)</span>
+      <span><i style="background:rgb(80% 0% 10%)"></i>目標　(0.80, 0, 0.10)</span>
+    </div>
+    <p>各成分の差の絶対値を平均した損失 L は 0.15。赤の α だけを 0.51 にすると赤は 0.01 増え、青は 0.005 減る。両方が目標に近づき、損失は 0.145 に下がる。</p>
+    <div class="formula" data-tex="\frac{\Delta L}{\Delta\alpha_{\mathrm{red}}}=\frac{0.145-0.150}{0.01}=-0.5">損失の変化 ÷ 赤の不透明度の変化 = −0.5</div>
+    <p>この区間では傾きが一定なので、微分しても同じ値になる。負の符号が「赤の不透明度を少し上げるとよい」と教えてくれる。画像全体では、各画素から来る勾配を足して粒を直す。</p>
+
+    <h3>粒を増やすか、そのまま続けるか</h3>
+    <p>下の実験では、一枚の画像に平面の楕円を当てはめる。まず「学習する」を押し、右の差の画像を見よう。明るい場所ほど写真との差が大きい。</p>
+    <div class="experiment">
+      <details>
+        <summary>粒を増やした直後、画質は必ず上がる？</summary>
+        <p>一度下がることがある。粒を複製したり分割したりすると、重なり方が変わるからだ。そのあと、位置や濃さを調整して差を小さくしていく。</p>
+      </details>
+      <div data-lab="training"><noscript>実験にはJavaScriptが必要です。</noscript></div>
+      <a class="standalone" href="../lab/training/">実験だけを開く ↗</a>
+    </div>
+    <p>今度は題材を「細い縞と文字」にして、粒の上限を40個、400個の順に試そう。上限を変えると最初からやり直せる。密度制御をオンにして3,000反復すると、同じ教師画像に対するPSNRは約16.2 dBと約21.0 dBになる。</p>
+    <p>PSNRが高いほど画素の二乗誤差は小さい。ここで比べたのは学習に使った一枚だ。実写の3DGSでは、学習に使わずに残しておいた視点からも見て、皿の縁が一本につながるか確かめよう。</p>
+    <p class="further"><a href="https://note.com/satoooh/n/nffc9adf90f3a">note 第5章で実写の結果を読む ↗</a>　<a href="https://github.com/satoooh/gaussian-splatting-guide/tree/main/code/ch05_grad">一画素の勾配をPythonで確かめる ↗</a></p>
+  </section>
+</article>
+<a class="next" href="../rosetta/">一粒を表す59個の数を調べる <span>→</span></a>
+</main>
+</body>
+</html>
