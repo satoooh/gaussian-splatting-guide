@@ -131,3 +131,19 @@ article pre code { font-size: 14px; }
   .differential td, .differential th { padding: 3px 6px; }
   .differential td:last-child::before { content: 'まず　'; color: var(--gold); }
 }
+
+[data-lab='quantize'] .lab-pair { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+.q-results { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 16px 0 10px; }
+.q-results small { display: block; color: var(--muted); font-size: 13px; }
+.q-results strong { font-size: 18px; font-variant-numeric: tabular-nums; }
+.q-track { height: 7px; background: var(--line); }
+.q-bar { height: 100%; background: #e8a519; }
+[data-lab='quantize'] .controls { align-items: end; }
+[data-lab='quantize'] .fine { margin: 12px 0; }
+.formats { display: table; }
+.formats th, .formats td { font-variant-numeric: tabular-nums; }
+@media (max-width: 660px) {
+  .q-results { grid-template-columns: 1fr 1fr; gap: 4px 12px; }
+  [data-lab='quantize'] .controls { grid-template-columns: 1fr; }
+  .formats th, .formats td { font-size: 13px; min-width: 0; padding: 9px 4px; }
+}

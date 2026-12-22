@@ -2,7 +2,7 @@
 
 note連載「Gaussian Splattingを学ぶ」のサンプルコードと、ブラウザで動かせる実験。
 
-- [Web教科書（第4〜7章）](https://satoooh.github.io/gaussian-splatting-guide/textbook/) ／ [一粒の59個の数と座標系](https://satoooh.github.io/gaussian-splatting-guide/rosetta/)
+- [Web教科書（第4〜9章）](https://satoooh.github.io/gaussian-splatting-guide/textbook/) ／ [一粒の59個の数と座標系](https://satoooh.github.io/gaussian-splatting-guide/rosetta/)
 - 動かせる実験：https://satoooh.github.io/gaussian-splatting-guide/
 - サンプルコード：[code/](code/)
 
@@ -16,10 +16,17 @@ note連載「Gaussian Splattingを学ぶ」のサンプルコードと、ブラ�
 - 第4章　[小さな3DGSを回す](https://satoooh.github.io/gaussian-splatting-guide/lab/splat3d/)　深度ソートを切ると、どの向きで破綻するか。
 - 第5章　[学習を見る](https://satoooh.github.io/gaussian-splatting-guide/lab/training/)　粒が増えるたびに、どこの細部が現れるかを追う。
 - 第7章　[3DGS診断クリニック](https://satoooh.github.io/gaussian-splatting-guide/lab/diagnosis/)　六つの症状を教師画像、再現画像、誤差マップで比べる。
+- 第8章　[粒を圧縮して比べる](https://satoooh.github.io/gaussian-splatting-guide/lab/quantize/)　料理を同じ視点から描き、残した容量と画素の差を比べる。
 - 第9章　[撮影フレームの間を描画する](https://satoooh.github.io/gaussian-splatting-guide/lab/interp/)　粒を混ぜるか、動かすか。フレームを増やすと、ずれはどう減るか。
 - 第9章　[4Dガウシアンを時刻で切る](https://satoooh.github.io/gaussian-splatting-guide/lab/spacetime/)　傾きが速度に、時間方向の幅が寿命になる。
 
 実験は素のJavaScriptで動く。Web教科書の数式にはCDNから読み込むKaTeXを使う。手元ではリポジトリのルートで `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` を実行し、http://127.0.0.1:8000/ を開く。Node.jsのテストは `node --test` で実行できる。
+
+## 圧縮の実験
+
+`docs/lab/quantize/bowl-2000.f32` は料理の2,000反復時の20,825粒。1粒はリトルエンディアンのfloat32を59個。位置xyz、不透明度のロジット、対数スケールxyz、回転wxyz、SHのDC（RGB）、各色15個ずつの高次SHの順に並べた。元データは末尾のchili-salmon-bowl（CC0）。
+
+元の描画は3次、32 bit、削除なし。圧縮後のデータ量は、残す成分を詰めたバイト数に、32 bit以外では列ごとの最小・最大のfloat32を加える。4 bitの端数は最後の1バイトへ切り上げる。位置も含めて一律に丸める教育用の形式で、SPZとSOGの実測は教科書に別記した。PSNRは同一視点の描画を0〜1に収めたRGBで計算する。
 
 ## 診断に使う画像
 

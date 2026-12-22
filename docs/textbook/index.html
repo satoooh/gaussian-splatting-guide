@@ -25,7 +25,7 @@
 <main>
 <article>
   <div class="intro">
-    <p class="eyebrow">Web教科書　／　第4〜7章</p>
+    <p class="eyebrow">Web教科書　／　第4〜9章</p>
     <h1>一画素の色から、<br>粒の直し方を探る</h1>
     <p>黄色と青の粒が重なっている。手前の黄色を濃くすると、後ろの青も見えにくくなる。この小さな変化が、写真に近づく手がかりになる。</p>
   </div>
@@ -33,6 +33,7 @@
   <nav class="chapter-links" aria-label="章を選ぶ">
     <a href="#compositing">04　合成</a><a href="#training">05　学習</a>
     <a href="#capture">06　実写の再現</a><a href="#diagnosis">07　診断</a>
+    <a href="#quantize">08　圧縮</a><a href="#spacetime">09　4DGS</a>
   </nav>
   <section id="compositing">
     <h2><span>04</span> 重なった二粒を入れ替える</h2>
@@ -172,6 +173,74 @@ colmap model_analyzer --path sparse/0</code></pre>
     <p>第5章のPyTorch版では、5,000反復から30,000反復までに学習視点のPSNRは29.8 dBから36.8 dBに上がった。ところが、保持視点では24.41 dBから23.73 dBに下がった。途中に小さな上下がある。毎回少しずつ悪くなるわけではない。</p>
     <p>この料理を別の向きから見せるなら、まず5,000反復のモデルを候補にする。次に、保持した写真と同じ角度から皿の縁を確かめ、最後に視点をゆっくり動かす。静止画の平均値には、動かしたときだけ現れるちらつきは写らない。</p>
     <p class="further"><a href="https://github.com/satoooh/gaussian-splatting-guide/blob/main/code/ch05_real/train_real.out.txt">保持視点の全61回の評価を読む ↗</a>　<a href="../lab/sh/">SHの次数を変える →</a></p>
+  </section>
+  <section id="quantize">
+    <h2><span>08</span> 皿の縁を残して、容量を減らす</h2>
+    <p>料理のモデルを人に見せたい。15万粒ほどの小さな場面でも、PLYをそのまま送ると37.54 MBになる。どの値から削るのがよいだろうか。</p>
+    <p>第6章で30,000反復した料理のPLYを開くと、位置が3個、スケールが3個、回転が4個、不透明度が1個。ここまでで11個だ。残りは<a href="../rosetta/">見る方向によって色を変えるSHの係数</a>で、3次までなら一粒に48個もある。</p>
+    <div class="formula" data-tex="B(L)=4\{11+3(L+1)^2\}">一粒のバイト数 = 4 × {11 + 3(L + 1)²}</div>
+    <p>L は使うSHの最高次数。1個4バイトなら3次で236バイト、0次で56バイト。0次を残せば基本の色は残る。視点を動かすと分かるつやは失われる。</p>
+    <div class="experiment">
+      <details>
+        <summary>全項目を8ビットにすれば、見た目も保てる？</summary>
+        <p>位置まで256段階に丸めると、近くの粒が同じ座標に集まり、隙間ができる。次は「元に戻す」を押してSHを0次にしよう。どちらも約1.2 MB。皿の縁がどちらに残るか比べてみよう。</p>
+      </details>
+      <div data-lab="quantize" data-lazy><noscript>この実験にはJavaScriptが必要です。</noscript></div>
+      <a class="standalone" href="../lab/quantize/">実験だけを開く ↗</a>
+    </div>
+    <p>この実験では、粒ごとに持つ値を少ない段階で近似する操作を「量子化」、粒そのものを取り除く操作を「プルーニング」と呼ぶ。元の描画と比べると、圧縮だけで生じた差が分かる。写真をどれだけ再現できたかは別に測る。</p>
+
+    <h3>同じ写真で比べるとどうか</h3>
+    <p>ここからは30,000反復、159,074粒のモデルに戻る。同じモデルを各形式に変換し、Brushで同じ保持7視点を描画した。表のPSNRは、学習から外した写真との比較だ。</p>
+    <table class="formats">
+      <thead><tr><th>形式</th><th>容量</th><th>元の容量比</th><th>PSNR</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">PLY・3次</th><td>37.54 MB</td><td>100%</td><td>24.59 dB</td></tr>
+        <tr><th scope="row">PLY・0次</th><td>8.91 MB</td><td>23.7%</td><td>22.74 dB</td></tr>
+        <tr><th scope="row">.splat</th><td>5.09 MB</td><td>13.6%</td><td>22.58 dB</td></tr>
+        <tr><th scope="row">SPZ v4</th><td>4.40 MB</td><td>11.7%</td><td>24.47 dB</td></tr>
+        <tr><th scope="row">SOG v3</th><td>4.73 MB</td><td>12.6%</td><td>24.55 dB</td></tr>
+      </tbody>
+    </table>
+    <p class="fine">1 MBは100万バイト。Niantic SPZとPlayCanvas SOGは3次まで保持。各形式をPLYに戻して評価した。0次のPLYは学習済みの高次係数だけを除いたものだ。</p>
+    <p><a href="https://github.com/nianticlabs/spz">SPZ</a>は属性ごとに精度を変える。今回のv4は、位置の小数部に12ビット、1次のSHに5ビット、2次と3次に4ビットを使う。<a href="https://developer.playcanvas.com/user-manual/gaussian-splatting/formats/sog/">SOG</a>は似たSH係数の組を粒どうしで共有し、量子化したデータをWebP画像に詰める。どちらも、SHを捨てた.splatより小さかった。</p>
+    <p>色にも注意が要る。料理の基本色を計算すると、少なくとも一色が1を超える粒は18,896個あった。第5章の描画では一粒の色の下限を0にそろえ、上限は合成後に処理する。先に8ビットのRGBへ収めると、薄く重なる明るい粒が暗くなることがある。</p>
+
+    <h3>ブラウザで開く</h3>
+    <p><a href="../examples/ch08_playcanvas.html">PlayCanvasで猫を開く</a>例では、HTMLにSOGとカメラを指定する。<a href="../examples/ch08_spark.html">Sparkで料理を開く</a>例では、Three.jsの場面に.splatを置き、ドラッグで皿のまわりを回れるようにした。二つの例はモデルも形式も違う。表示までの秒数だけでビューアの速さは決められない。</p>
+    <p>配信先で確かめるのは、最初に何秒で見えるか、回してもつやが急に変わらないか、画面を縦にしても皿が伸びないか、の三つである。ファイルが小さくても、展開した後のメモリまで同じ割合で減るとは限らない。</p>
+    <p class="further"><a href="https://github.com/satoooh/gaussian-splatting-guide/tree/main/code/ch08_sizes">値を変えずに小さくする実験を読む ↗</a></p>
+  </section>
+
+  <section id="spacetime">
+    <h2><span>09</span> 時刻で切ると、粒が動く</h2>
+    <p>皿の上を黄色い粒が左から右へ動く。全部の時刻を一枚に重ねると、横に長い筋になる。時刻を一つ選べば、小さな粒が一つ見える。この二つの操作を、同じガウシアンで比べてみよう。</p>
+    <h3>奥行きを足し合わせるか、時刻を決めるか</h3>
+    <p>第4章では、光線に沿って奥行き方向にガウシアンを積分した。画面座標を u、奥行きを z とすると、投影を局所的に線形とみなした座標で、奥行きを積分して消す操作は周辺化にあたる。</p>
+    <div class="formula" data-tex="p(u)=\int p(u,z)\,dz">p(u) = ∫ p(u,z) dz</div>
+    <p>ここで取り出すのは広がりだ。透視投影は粒の中心の近くで近似する。実際の3DGSは、画素ごとにこの積分を数値計算する代わりに、投影した楕円の重みに不透明度を掛けて重ねる。</p>
+    <p>4Dガウシアンでは位置 x に時刻 t を加える。今度は時刻を固定する。練習に、位置を横方向だけに絞って、横軸に時刻、縦軸に位置をとった楕円を描く。時刻を表す縦線と楕円が交わるところが、その時刻の断面だ。</p>
+    <div class="experiment">
+      <details>
+        <summary>楕円の傾きを逆にすると、現れる時刻も変わる？</summary>
+        <p>同じ時刻で速度の符号だけを変えてみよう。進む向きは逆になる。時間の中心と広がりは変えていないので、濃さの倍率は同じだ。</p>
+      </details>
+      <div data-lab="spacetime"><noscript>この実験にはJavaScriptが必要です。</noscript></div>
+      <a class="standalone" href="../lab/spacetime/">実験だけを開く ↗</a>
+    </div>
+    <h3>傾きが速度になる理由</h3>
+    <p>時刻を一つ決めたとき、どの位置に粒があるかを表すのが条件付き分布だ。時刻の分散を Σ<sub>tt</sub>、位置と時刻の共分散を Σ<sub>xt</sub> とすると、中心は次の位置に移る。</p>
+    <div class="formula" data-tex="\mu_{x|t}=\mu_x+\frac{\Sigma_{xt}}{\Sigma_{tt}}(t-\mu_t)">μ(x|t) = μx + Σxt / Σtt × (t − μt)</div>
+    <p>時刻が1進むと、中心は Σ<sub>xt</sub> / Σ<sub>tt</sub> だけ動く。これが速度だ。たとえば1フレームで0.7画素動くなら、10フレーム後には7画素進む。</p>
+    <div class="formula" data-tex="\Sigma_{x|t}=\Sigma_{xx}-\Sigma_{xt}\Sigma_{tt}^{-1}\Sigma_{tx}">Σ(x|t) = Σxx − Σxt Σtt⁻¹ Σtx</div>
+    <p>右辺をシューア補行列と呼ぶ。時刻をまたいで粒が動いた分を、全体の広がりから引いている。時刻を積分して消すと残るのは Σ<sub>xx</sub> で、この引き算はない。</p>
+    <p>断面の濃さも必要だ。条件付き分布だけでは面積が毎回1にそろう。そこで、時間の中心から離れるほど薄くなる倍率を、不透明度に掛ける。</p>
+    <div class="formula" data-tex="w(t)=\exp\left(-\frac{(t-\mu_t)^2}{2\Sigma_{tt}}\right)">w(t) = exp(−(t − μt)² / (2 Σtt))</div>
+    <h3>撮らなかった時刻で測る</h3>
+    <p><a href="https://github.com/satoooh/gaussian-splatting-guide/tree/main/code/ch09_tiny4d">3粒のPython実験</a>では、平面に時刻を加えた。偶数の16枚で学習し、奇数の15枚で比べる。600反復後に求めた黄色の粒の速度は横0.7015、縦0.0943画素／フレーム。正解は横0.7、縦0.1だった。</p>
+    <p>速度を0に固定すると18.70 dB、速度を学習すると21.47 dB。固定した場合にも、粒が現れたり消えたりする時刻は学習している。</p>
+    <p>別の実験では、三次元の合成シーンを27台のカメラで50フレーム描いた。カメラ3台と10時刻の両方を学習から外し、その組み合わせ30枚で比べた。時間を持たない3DGSは23.52 dB、濃さだけが変わる粒は31.02 dB、中心も動く4Dガウシアンは31.76 dBだった。動く部分に絞ると順に13.30、24.09、26.93 dBになる。</p>
+    <p>ここで扱ったのは<a href="https://arxiv.org/abs/2310.10642">時空間の粒を切る方式</a>だ。同じ4DGSという名前でも、<a href="https://arxiv.org/abs/2310.08528">基準の3Dモデルを時刻に応じて変形する方式</a>もある。どの値が時刻で変わるかを見れば、二つを読み分けられる。</p>
   </section>
 </article>
 <a class="next" href="../rosetta/">一粒を表す59個の数を調べる <span>→</span></a>

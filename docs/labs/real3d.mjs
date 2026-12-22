@@ -1,6 +1,20 @@
 import { sortDepth } from '../lib/depth.mjs';
 import { el, slider, choice, theme, onTheme } from './ui.mjs';
 
+export function sceneBuffers(count) {
+  return { u: new Float32Array(count), v: new Float32Array(count), a: new Float32Array(count), b: new Float32Array(count), c: new Float32Array(count), depth: new Float32Array(count), order: new Uint32Array(count) };
+}
+
+// 第2章の式 Σ = R S Sᵀ Rᵀ。量子化後もクォータニオンを正規化してから使う。
+export function setCovariance(cov, i, w, x, y, z, sx, sy, sz) {
+  const norm = Math.hypot(w, x, y, z) || 1;
+  w /= norm; x /= norm; y /= norm; z /= norm;
+  const R = [1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y), 2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x), 2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)];
+  const s = [sx ** 2, sy ** 2, sz ** 2];
+  let n = 0;
+  for (let a = 0; a < 3; a += 1) for (let b = a; b < 3; b += 1) cov[i * 6 + n++] = R[a * 3] * R[b * 3] * s[0] + R[a * 3 + 1] * R[b * 3 + 1] * s[1] + R[a * 3 + 2] * R[b * 3 + 2] * s[2];
+}
+
 // .splat形式を読む。1粒32バイト: 位置(float32×3)、スケール(float32×3)、色と不透明度(uint8×4)、回転(uint8×4, w x y z)。
 // 第2章の式 Σ = R S Sᵀ Rᵀ で、粒ごとの共分散を先に作っておく。
 export function parseSplat(buffer) {
@@ -9,19 +23,14 @@ export function parseSplat(buffer) {
   for (let i = 0; i < count; i += 1) {
     pos.set(f.subarray(i * 8, i * 8 + 3), i * 3);
     for (let k = 0; k < 4; k += 1) rgba[i * 4 + k] = u[i * 32 + 24 + k] / 255;
-    let w = u[i * 32 + 28] - 128, x = u[i * 32 + 29] - 128, y = u[i * 32 + 30] - 128, z = u[i * 32 + 31] - 128;
-    const norm = Math.hypot(w, x, y, z) || 1;
-    w /= norm; x /= norm; y /= norm; z /= norm;
-    const R = [1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y), 2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x), 2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)];
-    const s = [f[i * 8 + 3] ** 2, f[i * 8 + 4] ** 2, f[i * 8 + 5] ** 2];
-    let n = 0;
-    for (let a = 0; a < 3; a += 1) for (let b = a; b < 3; b += 1) cov[i * 6 + n++] = R[a * 3] * R[b * 3] * s[0] + R[a * 3 + 1] * R[b * 3 + 1] * s[1] + R[a * 3 + 2] * R[b * 3 + 2] * s[2];
+    const w = u[i * 32 + 28] - 128, x = u[i * 32 + 29] - 128, y = u[i * 32 + 30] - 128, z = u[i * 32 + 31] - 128;
+    setCovariance(cov, i, w, x, y, z, f[i * 8 + 3], f[i * 8 + 4], f[i * 8 + 5]);
   }
   // 視点を回す中心と距離を、粒の散らばりから決める
   const center = [0, 1, 2].map(k => { let sum = 0; for (let i = 0; i < count; i += 1) sum += pos[i * 3 + k]; return sum / count; });
   let spread = 0;
   for (let i = 0; i < count; i += 1) spread += (pos[i * 3] - center[0]) ** 2 + (pos[i * 3 + 1] - center[1]) ** 2 + (pos[i * 3 + 2] - center[2]) ** 2;
-  return { count, pos, cov, rgba, center, radius: Math.sqrt(spread / count), work: { u: new Float32Array(count), v: new Float32Array(count), a: new Float32Array(count), b: new Float32Array(count), c: new Float32Array(count), depth: new Float32Array(count), order: new Uint32Array(count) } };
+  return { count, pos, cov, rgba, center, radius: Math.sqrt(spread / count), work: sceneBuffers(count) };
 }
 
 // 中心を見ながら周回するカメラを作る。上方向はシーンごとに違うので、scene.up で与える（既定はy軸の負の向き）。

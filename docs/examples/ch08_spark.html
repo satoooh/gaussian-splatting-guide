@@ -1,7 +1,9 @@
 <!doctype html>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
 <title>Sparkで料理の3DGSを表示する</title>
-<style>body{margin:0}</style>
+<style>body{margin:0}canvas{display:block}</style>
 <script type="importmap">
 {"imports":{
   "three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
@@ -19,6 +21,15 @@ const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.01, 1
 const renderer = new THREE.WebGLRenderer();
 renderer.setSize(innerWidth, innerHeight);
 document.body.appendChild(renderer.domElement);
+function fit() {
+  camera.aspect = innerWidth / innerHeight;
+  // 短い辺の画角を50度に保つ。
+  camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(25)) / Math.min(1, camera.aspect)));
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+}
+fit();
+window.addEventListener("resize", fit);
 scene.add(new SparkRenderer({ renderer }));
 scene.add(new SplatMesh({ url: "https://satoooh.github.io/gaussian-splatting-guide/splats/bowl.splat" }));
 

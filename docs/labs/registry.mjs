@@ -8,6 +8,7 @@ export const labs = [
   { id: 'compositing', title: '二つのスプラットを重ねる', prompt: '前後を入れ替えても変わらない値はどれか。', chapter: '04-rendering' },
   { id: 'splat3d', title: '小さな3DGSを回す', prompt: '深度ソートを切ると、どの向きで破綻するか。', chapter: '04-rendering' },
   { id: 'diagnosis', title: '3DGS診断クリニック', prompt: '皿の縁が二重に見えたら、どこを直すか。六つの症状を写真と比べてみよう。', chapter: '07-diagnosis' },
+  { id: 'quantize', title: '粒を圧縮して比べる', prompt: 'SHの次数、値の精度、粒の数。どれを減らすと皿の縁が崩れるか。', chapter: '08-delivery' },
   { id: 'interp', title: '撮影フレームの間を描画する', prompt: '粒を混ぜるか、動かすか。フレームを増やすと、ずれはどう減るか。', chapter: '09-dynamic' },
   { id: 'spacetime', title: '4Dガウシアンを時刻で切る', prompt: '傾きが速度に、時間方向の幅が寿命になる。', chapter: '09-dynamic' },
 ];
