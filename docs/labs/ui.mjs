@@ -61,20 +61,23 @@ export function pixels(width, height, label) {
   } };
 }
 
-// 図と実験に共通の色。グレースケールで描き、注目させたい一点だけに差し色（黄色）を使う。
-// 差し色はここで一つ選ぶ。rgbは実験の中で粒そのものを塗る色。
-const ACCENTS = {
-  blue: { light: '#2f5bea', dark: '#86a0ff', rgb: [0.18, 0.36, 0.92] },
-  yellow: { light: '#f0b400', dark: '#ffd24a', rgb: [0.96, 0.72, 0.04] },
+// SH・合成・3Dの入力色は、図の配色から独立させる。
+export const ACCENT_RGB = [0.96, 0.72, 0.04];
+export const SECOND_RGB = [0.18, 0.36, 0.92];
+
+// site.css と同じ紙色を、直接描画する画素にも使う。
+export const LIGHT = {
+  paper: '#f4f4f1', ink: '#141413', muted: '#747470', line: '#cecec9',
+  background: [244 / 255, 244 / 255, 241 / 255],
+  accent: '#ebb024', blue: '#245c93', warm: '#b65732',
 };
-const ACCENT = ACCENTS.yellow;
-export const ACCENT_RGB = ACCENT.rgb;
-export const SECOND_RGB = (ACCENT === ACCENTS.blue ? ACCENTS.yellow : ACCENTS.blue).rgb;
-export const LIGHT = { paper: '#f2f2ef', card: '#ffffff', ink: '#1e1e1e', muted: '#7b7b7b', line: '#d0d0cc', soft: '#a8a8a6', accent: ACCENT.light, background: [0.949, 0.949, 0.937] };
-export const DARK = { paper: '#222327', card: '#2c2d32', ink: '#efefef', muted: '#a1a1a1', line: '#45464c', soft: '#77787d', accent: ACCENT.dark, background: [0.133, 0.137, 0.153] };
+export const DARK = {
+  paper: '#191918', ink: '#f4f4f1', muted: '#bcbcb7', line: '#494946',
+  background: [25 / 255, 25 / 255, 24 / 255],
+  accent: '#ffd26b', blue: '#93bde5', warm: '#f59c78',
+};
 const dark = matchMedia('(prefers-color-scheme: dark)');
-// warmは二つ目の系列の色。色相を増やさず、濃いグレーで描き分ける。
-export const theme = () => { const c = dark.matches ? DARK : LIGHT; return { ...c, warm: c.ink }; };
+export const theme = () => dark.matches ? DARK : LIGHT;
 export const onTheme = draw => dark.addEventListener('change', draw);
 
 export function arrow(context, x1, y1, x2, y2) {

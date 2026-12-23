@@ -49,6 +49,6 @@
   .mapping thead { display: none; }
   .mapping tr { padding-block: 14px; border-top: 1px solid var(--line); }
   .mapping td { margin-top: 5px; }
-  .mapping td:last-child::before { content: '丸めの影響　'; color: var(--gold); }
+  .mapping td:last-child::before { content: '丸めの影響　'; color: var(--muted); }
   .numbers { font-size: 13px; }
 }

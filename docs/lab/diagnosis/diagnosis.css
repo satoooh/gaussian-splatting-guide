@@ -2,24 +2,19 @@
 .symptoms, .comparison, .views { display: grid; gap: 10px; }
 .symptoms { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 20px; }
 .symptoms button, .views button {
-  border: 1px solid var(--line); border-radius: 6px; color: var(--ink);
+  border: 1px solid var(--line); color: var(--ink);
   font-size: 14px; font-weight: 500; line-height: 1.5; text-align: left;
 }
 .symptoms button { padding-inline: 10px; justify-content: flex-start; }
-.symptoms button:hover, .views button:hover { border-color: var(--ink); }
-.symptoms [aria-pressed=true], .views [aria-pressed=true] {
-  background: light-dark(#fff3d1, #423418); border-color: var(--gold);
-  box-shadow: inset 0 0 0 1px var(--gold); font-weight: bold;
-}
 .comparison { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: stretch; }
-.comparison > canvas { width: 100%; border-radius: 6px; align-self: center; }
+.comparison > canvas { width: 100%; align-self: center; }
 .views { grid-template-rows: repeat(3, 1fr); }
 .views button { display: grid; grid-template-columns: minmax(0, 1fr) 6em; gap: 10px; align-items: center; padding: 8px; }
-.views canvas { width: 100%; border-radius: 3px; }
+.views canvas { width: 100%; }
 .parameter { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; margin-top: 16px; font-size: 15px; }
-.parameter output { color: var(--gold); font-variant-numeric: tabular-nums; font-weight: 700; }
+.parameter output { color: var(--ink); font-variant-numeric: tabular-nums; font-weight: 700; }
 .parameter input { margin: 0; }
-.clue { margin: 8px 0; padding-left: 14px; border-left: 3px solid #edb020; }
+.clue { margin: 8px 0; padding-left: 14px; border-left: 1px solid var(--muted); }
 [data-lab='diagnosis'] .fine { margin: 8px 0 16px; }
 .checks { border-top: 1px solid var(--line); }
 .checks label { display: flex; align-items: flex-start; gap: 12px; margin: 12px 0; }
@@ -39,7 +34,7 @@
   font-size: 12px; font-variant-numeric: tabular-nums; text-align: center;
 }
 .trend > div { padding-block: 6px; }
-.trend .current { background: var(--wash); color: var(--gold); font-weight: 700; }
+.trend .current { background: var(--wash); color: var(--ink); font-weight: 700; }
 .trend > div > div { height: 50px; margin-block: 5px; border-block: 1px solid var(--line); position: relative; }
 .trend span {
   position: absolute; left: 50%; transform: translate(-50%, 50%); width: 8px; height: 8px;

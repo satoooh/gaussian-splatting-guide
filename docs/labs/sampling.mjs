@@ -22,7 +22,7 @@ export function mount(root) {
     }
     g.stroke();
     g.strokeStyle = c.ink;
-    g.lineWidth = 2;
+    g.lineWidth = 1.6;
     g.beginPath();
     for (let i = 20; i <= 620; i++) {
       const d = (i - x(position.value)) / (60 * sigma.value);
@@ -37,15 +37,15 @@ export function mount(root) {
       g.fill();
     });
     function strip(label, row, top) {
-      g.font = '17px sans-serif';
+      g.font = '20px sans-serif';
       g.fillStyle = c.ink;
       g.fillText(label, 20, top - 10);
       const sum = row.reduce((a, b) => a + b, 0).toFixed(4);
       g.fillText('合計 ' + sum, 488, top - 10);
       row.forEach((value, i) => {
-        g.fillStyle = '#0b101b';
+        g.fillStyle = '#141413';
         g.fillRect(20 + 60 * i, top, 58, 48);
-        g.fillStyle = '#ffc32e';
+        g.fillStyle = '#ebb024';
         g.globalAlpha = value;
         g.fillRect(20 + 60 * i, top, 58, 48);
         g.globalAlpha = 1;

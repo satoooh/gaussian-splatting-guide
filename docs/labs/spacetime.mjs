@@ -13,7 +13,7 @@ export function mount(root) {
   const play = el('button', { type: 'button' }, '再生');
   const readout = el('pre', { className: 'lab-readout' });
   const blob = { mx: 0.5, mt: 0.5, spread: 0.06 };
-  const plot = { x: 56, y: 24, w: 560, h: 240 }, strip = { y: 316, h: 40 };
+  const plot = { x: 72, y: 24, w: 544, h: 240 }, strip = { y: 316, h: 40 };
   let timer = null;
 
   function draw() {
@@ -26,10 +26,10 @@ export function mount(root) {
     g.strokeStyle = c.line;
     g.lineWidth = 1;
     g.strokeRect(plot.x, plot.y, plot.w, plot.h);
-    g.font = '13px sans-serif';
+    g.font = '19px sans-serif';
     g.fillStyle = c.muted;
     g.fillText('位置 x', 8, plot.y + 14);
-    g.fillText('時刻 t →', plot.x + plot.w - 60, plot.y + plot.h + 18);
+    g.fillText('時刻 t →', plot.x + plot.w - 82, plot.y + plot.h + 24);
     g.fillText('時刻 t の断面', 8, strip.y - 8);
 
     g.save();
@@ -43,7 +43,7 @@ export function mount(root) {
         const x = blob.mx + velocity.value * (t - blob.mt) + k * blob.spread * Math.sin(a);
         if (i === 0) g.moveTo(px(t), py(x)); else g.lineTo(px(t), py(x));
       }
-      g.fillStyle = c.accent + (k === 1 ? '55' : '22');
+      g.fillStyle = c.ink + (k === 1 ? '24' : '0e');
       g.strokeStyle = c.muted;
       g.fill(); g.stroke();
     }
@@ -51,10 +51,10 @@ export function mount(root) {
     g.beginPath(); g.moveTo(px(0), py(slice(model, 0).center)); g.lineTo(px(1), py(slice(model, 1).center)); g.stroke();
     g.setLineDash([]);
     g.restore();
-    g.strokeStyle = c.warm;
-    g.lineWidth = 2;
+    g.strokeStyle = c.blue;
+    g.lineWidth = 1.6;
     g.beginPath(); g.moveTo(px(time.value), plot.y); g.lineTo(px(time.value), plot.y + plot.h); g.stroke();
-    g.fillStyle = c.warm;
+    g.fillStyle = c.blue;
     g.beginPath(); g.arc(px(time.value), py(now.center), 5, 0, 2 * Math.PI); g.fill();
 
     g.strokeStyle = c.line;

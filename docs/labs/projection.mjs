@@ -22,7 +22,7 @@ export function mount(root) {
   const sz = slider('奥行きの広がり σz', { min: 0.02, max: 0.8, step: 0.01, value: 0.1, format: v => `${v.toFixed(2)} m` });
   const readout = el('pre', { className: 'lab-readout' });
   const scale = 88, ox = 56, oy = 140; // 上面図: 右がz、下がx（第3章と第4章の上から見た図と同じ向き）
-  const stripY = 340, stripX = 16, stripW = 480;
+  const stripY = 340, stripX = 16, stripW = 452;
 
   function draw() {
     const c = theme(), g = view.context;
@@ -32,14 +32,14 @@ export function mount(root) {
     const edges = silhouette(x, z, sx.value, sz.value);
     g.fillStyle = c.paper;
     g.fillRect(0, 0, view.width, view.height);
-    g.font = '13px sans-serif';
+    g.font = '19px sans-serif';
     g.fillStyle = c.muted;
     g.fillText('上から見た配置', 12, 20);
     g.fillText('画面（幅1000画素、fx = 1000画素）', 12, 300);
 
-    // 上面図は帯の上（y < 290）に収める。画角の端の線が帯と凡例を横切らないようにする
+    // 上面図は帯の上（y < 278）に収める。画角の端の線が帯と凡例を横切らないようにする
     g.save();
-    g.beginPath(); g.rect(0, 26, view.width, 290 - 26); g.clip();
+    g.beginPath(); g.rect(0, 26, view.width, 278 - 26); g.clip();
     g.strokeStyle = c.line;
     g.lineWidth = 1;
     g.setLineDash([4, 4]);
@@ -51,12 +51,12 @@ export function mount(root) {
     // カメラの三角形（図と同じ形）。頂点がカメラの中心、太い底辺が画像の側。奥行きは底辺の1.5倍
     g.strokeStyle = c.ink;
     g.beginPath(); g.moveTo(ox + 21, oy - 7); g.lineTo(ox, oy); g.lineTo(ox + 21, oy + 7); g.closePath(); g.stroke();
-    g.lineWidth = 2.2;
+    g.lineWidth = 1.8;
     g.beginPath(); g.moveTo(ox + 21, oy - 7); g.lineTo(ox + 21, oy + 7); g.stroke();
     g.lineWidth = 1;
 
-    g.fillStyle = c.accent + '55';
-    g.strokeStyle = c.accent;
+    g.fillStyle = c.blue + '55';
+    g.strokeStyle = c.blue;
     g.beginPath(); g.ellipse(ox + z * scale, oy + x * scale, sz.value * scale, sx.value * scale, 0, 0, 2 * Math.PI);
     g.fill(); g.stroke();
     if (edges) {
@@ -70,16 +70,16 @@ export function mount(root) {
     g.strokeRect(stripX, stripY - 22, stripW, 44);
     g.save();
     g.beginPath(); g.rect(stripX, stripY - 22, stripW, 44); g.clip();
-    g.fillStyle = c.accent + 'cc';
+    g.fillStyle = c.blue + 'cc';
     g.fillRect(toStrip(mean - sigma), stripY - 22, sigma * 2 / screen * stripW, 22);
     if (edges) {
       g.fillStyle = c.warm + '88';
       g.fillRect(toStrip(fx * edges[0]), stripY, (edges[1] - edges[0]) * fx / screen * stripW, 22);
     }
     g.restore();
-    g.fillStyle = c.accent + 'cc'; g.fillRect(stripX + stripW + 8, stripY - 16, 10, 10); // 凡例は帯と同じ色
+    g.fillStyle = c.blue + 'cc'; g.fillRect(stripX + stripW + 8, stripY - 16, 10, 10); // 凡例は帯と同じ色
     g.fillStyle = c.warm + '88'; g.fillRect(stripX + stripW + 8, stripY + 6, 10, 10);
-    g.fillStyle = c.ink; g.fillText('線形近似 ±1σ', stripX + stripW + 24, stripY - 6); g.fillText('実際の輪郭', stripX + stripW + 24, stripY + 16);
+    g.fillStyle = c.ink; g.fillText('線形近似 ±1σ', stripX + stripW + 24, stripY - 4); g.fillText('実際の輪郭', stripX + stripW + 24, stripY + 18);
 
     const inside = (x / sx.value) ** 2 + (z / sz.value) ** 2 <= 1;
     const actual = edges ? `${(fx * edges[0]).toFixed(1)} 〜 ${(fx * edges[1]).toFixed(1)}` : inside ? 'カメラが楕円の内側' : '楕円がカメラの面（z = 0）に届くので、範囲に端がない';
