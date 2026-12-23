@@ -20,10 +20,10 @@ export function mount(root) {
     g.fillStyle = c.paper;
     g.fillRect(0, 0, 640, 350);
     g.fillStyle = c.ink;
-    g.font = '16px sans-serif';
+    g.font = '19px sans-serif';
     g.fillText('カメラ', 10, 24);
     g.fillText('フレーム →', 502, 24);
-    for (const i of [0, 3, 14, 22, 26]) g.fillText(i, 27, 57 + i * 10);
+    for (const i of [0, 3, 14, 22, 26]) g.fillText(i, 24, 58 + i * 10);
     for (const i of [0, 10, 20, 30, 40, 49]) g.fillText(i, 58 + i * 11, 338);
     for (let y = 0; y < 27; y++) {
       for (let x = 0; x < 50; x++) {

@@ -26,7 +26,7 @@ export function mount(root) {
     g.rotate(-a); // 画面のyは下向きなので、数学の向きに合わせて反転する
     g.scale(sx.value * unit, sy.value * unit);
     const fill = g.createRadialGradient(0, 0, 0, 0, 0, 3);
-    for (let r = 0; r <= 3; r += 0.25) fill.addColorStop(r / 3, c.accent + Math.round(200 * Math.exp(-0.5 * r * r)).toString(16).padStart(2, '0'));
+    for (let r = 0; r <= 3; r += 0.25) fill.addColorStop(r / 3, c.ink + Math.round(95 * Math.exp(-0.5 * r * r)).toString(16).padStart(2, '0'));
     g.fillStyle = fill;
     g.beginPath(); g.arc(0, 0, 3, 0, 2 * Math.PI); g.fill();
     g.restore();
@@ -37,11 +37,11 @@ export function mount(root) {
     }
     g.setLineDash([]);
     g.strokeStyle = c.ink;
-    g.lineWidth = 2;
+    g.lineWidth = 1.6;
     arrow(g, 320, 160, 320 + cos * sx.value * unit, 160 - sin * sx.value * unit);
     arrow(g, 320, 160, 320 - sin * sy.value * unit, 160 - cos * sy.value * unit);
     const f = v => v.toFixed(2).padStart(6);
-    readout.textContent = `Σ = [${f(xx)} ${f(xy)} ]\n    [${f(xy)} ${f(yy)} ]\n主軸の半径（1σ） ${Math.max(sx.value, sy.value).toFixed(1)} と ${Math.min(sx.value, sy.value).toFixed(1)}　実線は1σ、破線は2σ`;
+    readout.textContent = `Σ = [${f(xx)} ${f(xy)} ]\n    [${f(xy)} ${f(yy)} ]\n主軸の半径（1σ） ${Math.max(sx.value, sy.value).toFixed(1)} と ${Math.min(sx.value, sy.value).toFixed(1)}\n実線は1σ、破線は2σ`;
   }
 
   root.append(el('div', { className: 'lab-frame' }, view.node), el('div', { className: 'controls' }, sx.root, sy.root, angle.root), readout);

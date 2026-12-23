@@ -40,8 +40,8 @@ export function mount(root) {
     for (let i = 0; i < frames.value; i += 1) { const [x, y] = truth(i / (frames.value - 1)); g.beginPath(); g.arc(x, y, 3, 0, 2 * Math.PI); g.fill(); }
     const moved = [a[0] + (b[0] - a[0]) * weight, a[1] + (b[1] - a[1]) * weight];
     if (mode.value === 'blend') { blob(a, 1 - weight); blob(b, weight); } else blob(moved, 1);
-    g.strokeStyle = c.accent;
-    g.lineWidth = 2.5;
+    g.strokeStyle = c.blue;
+    g.lineWidth = 1.8;
     g.setLineDash([6, 4]);
     g.beginPath(); g.arc(now[0], now[1], 30, 0, 2 * Math.PI); g.stroke();
     g.setLineDash([]);
