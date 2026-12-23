@@ -50,7 +50,7 @@ export function mount(root) {
       const part = shares[i];
       part.style.flexGrow = weight;
       part.style.background = `rgb(${fills[i].map(v => Math.round(v * 255)).join(' ')})`;
-      part.style.color = i === 2 ? c.ink : labels[i] === 'A' ? '#151515' : '#fff';
+      part.style.color = i === 2 ? c.ink : labels[i] === 'A' ? '#141413' : '#fff';
       part.textContent = weight < (i === 2 ? 0.12 : 0.06) ? '' : labels[i];
     });
     readout.textContent = `十字の画素の配分  手前${first.name} ${w1.toFixed(3)} ＋ 奥${second.name} ${w2.toFixed(3)} ＋ 背景 ${w3.toFixed(3)} ≈ 1\n合成不透明度 ${center.alpha.toFixed(3)} ／ RGB ${center.rgb.map(v => v.toFixed(3)).join(', ')}`;

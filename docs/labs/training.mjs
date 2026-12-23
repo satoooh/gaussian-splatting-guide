@@ -7,7 +7,7 @@ export function mount(root) {
   const truth = pixels(SIZE, SIZE, '教師画像');
   const output = pixels(SIZE * ZOOM, SIZE * ZOOM, '現在のGaussianを描画した画像');
   const error = pixels(SIZE, SIZE, '描画と教師画像の差。明るいほど差が大きい。');
-  const chart = canvas(640, 110, 'PSNRとGaussian数の推移');
+  const chart = canvas(640, 146, 'PSNRとGaussian数の推移');
   for (const view of [truth, error]) view.node.classList.add('lab-pixels');
   const subject = choice('題材', { ...Object.fromEntries(Object.entries(targets).map(([id, item]) => [id, item.label])), file: '自分の画像…' });
   const capacity = choice('粒の上限', { 40: '40個', 200: '200個', 400: '400個', 600: '600個' }, '600');
@@ -63,23 +63,24 @@ export function mount(root) {
     g.fillRect(0, 0, w, h);
     g.strokeStyle = c.line;
     g.lineWidth = 1;
-    g.strokeRect(0.5, 0.5, w - 1, h - 1);
+    const top = 36;
+    g.strokeRect(0.5, top + 0.5, w - 1, h - top - 1);
     const x = iteration => iteration / LIMIT * w;
     g.strokeStyle = c.line;
     for (const iteration of events) { g.beginPath(); g.moveTo(x(iteration), h - 8); g.lineTo(x(iteration), h); g.stroke(); }
     const line = (key, max, color) => {
       g.strokeStyle = color;
-      g.lineWidth = 2.5;
+      g.lineWidth = 1.8;
       g.beginPath();
-      history.forEach((point, i) => { const y = h - 6 - point[key] / max * (h - 12); if (i) g.lineTo(x(point.iteration), y); else g.moveTo(x(point.iteration), y); });
+      history.forEach((point, i) => { const y = h - 6 - point[key] / max * (h - top - 12); if (i) g.lineTo(x(point.iteration), y); else g.moveTo(x(point.iteration), y); });
       g.stroke();
     };
-    line('psnr', 50, c.accent);
+    line('psnr', 50, c.blue);
     line('count', model.capacity, c.warm);
-    g.font = '13px sans-serif';
-    g.fillStyle = c.accent; g.fillRect(8, 9, 10, 10);
-    g.fillStyle = c.warm; g.fillRect(72, 9, 10, 10);
-    g.fillStyle = c.ink; g.fillText('PSNR', 23, 18); g.fillText('Gaussian数', 87, 18);
+    g.font = '19px sans-serif';
+    g.fillStyle = c.blue; g.fillRect(2, 13, 18, 3);
+    g.fillStyle = c.warm; g.fillRect(104, 13, 18, 3);
+    g.fillStyle = c.ink; g.fillText('PSNR', 28, 21); g.fillText('Gaussian数', 130, 21);
     readout.textContent = `反復 ${model.iteration} ／ Gaussian ${model.count}個 ／ PSNR ${psnr(model.mse).toFixed(1)} dB\n${lastEvent}`;
   }
 
@@ -129,7 +130,7 @@ export function mount(root) {
 
   const figure = (view, caption) => el('figure', {}, view.node, el('figcaption', {}, caption));
   root.append(
-    el('div', { className: 'lab-trio' }, figure(truth, '教師画像'), figure(output, '現在の描画'), figure(error, '差（明るいほど大きい）')),
+    el('div', { className: 'lab-trio' }, figure(truth, '教師画像'), figure(output, '現在の描画'), figure(error, '差（白ほど大）')),
     el('div', { className: 'lab-frame' }, chart.node),
     el('div', { className: 'lab-actions' }, run, reset, outlines.root, growth.root),
     el('div', { className: 'controls' }, subject.root, capacity.root, file),
